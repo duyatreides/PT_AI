@@ -1,0 +1,18 @@
+# Oracle Database Free chạy local để phát triển:  docker compose up -d
+services:
+  oracle:
+    image: gvenzl/oracle-free:slim
+    container_name: gympt-oracle
+    ports: ["1521:1521"]
+    environment:
+      ORACLE_PASSWORD: "SysPassword_123"        # mật khẩu SYS/SYSTEM
+      APP_USER: gympt
+      APP_USER_PASSWORD: "doi_mat_khau_cua_ban"  # khớp với ORACLE_PASSWORD trong .env
+    volumes: [oracle-data:/opt/oracle/oradata]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+volumes:
+  oracle-data:

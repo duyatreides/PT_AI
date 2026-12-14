@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gym PT AI — Trang Quản trị &amp; Huấn luyện AI</title>
+  <style>
+    :root {
+      --bg: #0d1117; --panel: #161b22; --panel2: #1f2630; --border: #2c3543;
+      --text: #e6edf3; --muted: #8b949e; --accent: #22c55e; --accent2: #38bdf8;
+      --warn: #f59e0b; --err: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+    .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--border); color: var(--accent2); }
+    nav { display: flex; gap: 8px; padding: 10px 22px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+    nav button { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    nav button.active { background: var(--panel2); border-color: var(--border); color: var(--text); }
+    main { max-width: 1320px; margin: 18px auto; padding: 0 18px 40px; }
+    .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 16px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+    textarea { font-family: ui-monospace, Consolas, monospace; min-height: 220px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .chk { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; cursor: pointer; }
+    .chk input { width: auto; }
+    button.btn { background: var(--accent); color: #052e16; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    button.btn.sec { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+    button.btn.blue { background: var(--accent2); color: #082f49; }
+    button.btn.danger { background: var(--err); color: #fff; }
+    .list-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; margin-bottom: 8px; cursor: pointer; background: var(--bg); }
+    .list-item:hover, .list-item.active { border-color: var(--accent2); }
+    .list-item .top { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+    .list-item .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    .rep-label-box { border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-bottom: 10px; background: var(--bg); }
+    .flag-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .flag-pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); cursor: pointer; background: var(--panel); color: var(--muted); user-select: none; }
+    .flag-pill.on { border-color: var(--err); background: rgba(244, 63, 94, 0.18); color: #fecdd3; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: var(--panel2); border: 1px solid var(--accent2); padding: 10px 14px; border-radius: 10px; font-size: 13px; display: none; z-index: 50; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>Gym PT AI — ADMIN STUDIO</span>
+    <span class="pill" id="backend-pill">...</span>
+  </div>
+  <div class="row" style="flex:0 0 auto;gap:8px;align-items:center">
+    <span class="pill" id="admin-mode-pill">...</span>
+    <input id="admin-token" type="password" placeholder="Admin Token" style="width:185px">
+    <button class="btn blue" id="btn-admin-verify" style="flex:0 0 auto;padding:7px 12px">Xác nhận</button>
+    <a href="/" class="pill" style="text-decoration:none">← Giao diện Người dùng</a>
+    <a href="/docs" target="_blank" class="pill" style="text-decoration:none">Swagger API ↗</a>
+  </div>
+</header>
+
+<div id="admin-gate" class="hidden" style="position:fixed;inset:0;z-index:100;background:rgba(13,17,23,0.94);backdrop-filter:blur(10px);display:grid;place-items:center;padding:18px">
+  <form id="adm-gate-form" class="card" style="width:100%;max-width:420px;margin:0;padding:24px">
+    <h2 style="margin:0 0 6px">Đăng nhập Quản trị (Admin)</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Hệ thống đang bật bảo vệ <code>GYMPT_ADMIN_TOKEN</code>. Nhập token rồi nhấn <b>Enter</b> hoặc bấm <b>Xác nhận</b>.</p>
+    <label>Admin Token</label>
+    <input id="adm-gate-token" type="password" required placeholder="Nhập GYMPT_ADMIN_TOKEN..." autofocus>
+    <button class="btn" type="submit" style="width:100%;margin-top:12px;padding:10px">Xác nhận &amp; Vào trang Admin</button>
+    <div id="adm-gate-err" style="margin-top:10px;font-size:12.5px;color:var(--err)"></div>
+  </form>
+</div>
+
+<nav>
+  <button class="active" data-tab="users">Tài khoản &amp; Phê duyệt <span class="pill" id="pending-badge" style="color:var(--warn);border-color:var(--warn)">0</span></button>
+  <button data-tab="athletes">Lịch sử Học viên &amp; CSDL</button>
+  <button data-tab="models">Huấn luyện AI &amp; Models</button>
+  <button data-tab="labeling">HLV Gán nhãn &amp; Active Learning</button>
+  <button data-tab="exercises">Động tác &amp; Bộ luật</button>
+  <button data-tab="tools">Demo &amp; Phân tích lại BLOB</button>
+  <span id="stats-bar" style="margin-left:auto;font-size:13px;color:var(--muted)">...</span>
+</nav>
+
+<main>
+  <!-- TAB -1: USER ACCOUNTS, APPROVAL & TRACKING -->
+  <section id="tab-users">
+    <div id="users-summary-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px"></div>
+    <div class="card">
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h3 style="margin:0;flex:1">Quản lý Tài khoản Đăng ký, Phê duyệt &amp; Theo dõi Tiến trình</h3>
+        <select id="usr-filter-status" style="max-width:170px">
+          <option value="">Tất cả trạng thái</option>
+          <option value="pending">Chờ phê duyệt</option>
+          <option value="approved">Đã phê duyệt</option>
+          <option value="suspended">Đang bị khóa</option>
+          <option value="rejected">Đã từ chối</option>
+        </select>
+        <input id="usr-search" placeholder="Tìm username, email, họ tên..." style="max-width:220px">
+        <button class="btn sec" onclick="loadAdminUsers()" style="flex:0 0 auto">Làm mới</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Tài khoản</th><th>Email</th><th>Trạng thái</th><th>Phiên (1 người)</th>
+              <th>Buổi / Reps / Vol</th><th>Điểm TB</th><th>Bước · Cardio · Calo</th><th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="adm-users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card hidden" id="adm-user-detail-card"></div>
+  </section>
+
+  <!-- TAB 0: ATHLETE WORKOUT HISTORY & DB EXPLORER -->
+  <section id="tab-athletes" class="hidden grid-2">
+    <div>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <h3 style="margin:0">Học viên trong CSDL</h3>
+          <button class="btn sec" onclick="loadAdminOverview()" style="flex:0 0 auto;padding:4px 10px">Làm mới</button>
+        </div>
+        <div class="list-item active" id="adm-ath-all" onclick="selectAdminAthlete('')">
+          <div class="top"><span>Tất cả học viên</span><span class="pill" id="adm-all-cnt">0</span></div>
+          <div class="sub">Xem toàn bộ lịch sử tập đã lưu trong CSDL</div>
+        </div>
+        <div id="adm-athletes-list"></div>
+      </div>
+      <div class="card hidden" id="adm-athlete-profile-card">
+        <h3>Hồ sơ &amp; Nhật ký Sức khỏe gần nhất</h3>
+        <div id="adm-athlete-profile-body" style="font-size:13px"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <h3 style="margin:0;flex:1">Lịch sử Các Buổi tập (CSDL)</h3>
+          <select id="adm-filter-ex" style="max-width:190px"><option value="">Tất cả bài tập</option></select>
+          <input id="adm-search" placeholder="Tìm học viên, ghi chú, đau mỏi..." style="max-width:210px">
+          <button class="btn blue" id="btn-export-csv" style="flex:0 0 auto">Xuất CSV (CSDL)</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Thời gian</th><th>Học viên</th><th>Bài tập</th><th>Reps</th>
+                <th>Tạ</th><th>RPE</th><th>Ngủ / NL</th><th>Đau mỏi</th><th>Điểm</th><th>Ghi chú</th><th>Chi tiết</th>
+              </tr>
+            </thead>
+            <tbody id="adm-sessions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card hidden" id="adm-session-detail-card"></div>
+    </div>
+  </section>
+
+  <!-- TAB 1: ML TRAINING -->
+  <section id="tab-models" class="hidden">
+    <div class="card">
+      <h3>Huấn luyện lại Mô hình Học máy (Champion / Challenger)</h3>
+      <div class="row" style="max-width:740px">
+        <div><label>Bài tập</label><select id="train-exercise"></select></div>
+        <div style="padding-top:20px"><label class="chk"><input type="checkbox" id="train-demo"> Gồm dữ liệu demo</label></div>
+        <div style="padding-top:20px"><label class="chk"><input type="checkbox" id="train-force"> Force kích hoạt</label></div>
+        <div style="padding-top:18px"><button class="btn" id="btn-train">Huấn luyện ngay</button></div>
+      </div>
+      <div id="train-result" style="margin-top:12px;font-size:13px"></div>
+      <div id="autotrain-banner" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
+    </div>
+    <div class="card">
+      <h3>Danh sách Phiên bản Model</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Bài tập</th><th>Ver</th><th>Thuật toán</th><th>Active</th><th>Valid</th><th>Reps (HLV)</th><th>Alpha</th><th>MAE</th><th>Hành động</th></tr></thead>
+        <tbody id="models-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: LABELING & ACTIVE LEARNING -->
+  <section id="tab-labeling" class="hidden grid-2">
+    <div>
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <h3 style="margin:0">Active Learning (Ưu tiên chấm)</h3>
+          <button class="btn sec" onclick="loadLabelQueue()" style="flex:0 0 auto;padding:4px 10px">Làm mới</button>
+        </div>
+        <div id="label-queue-list"></div>
+      </div>
+      <div class="card">
+        <h3>Tất cả buổi tập</h3>
+        <div id="admin-sessions-list"></div>
+      </div>
+    </div>
+    <div class="card" id="admin-label-panel">
+      <h3>Chọn một rep từ hàng đợi Active Learning hoặc buổi tập bên trái để HLV gán nhãn</h3>
+    </div>
+  </section>
+
+  <!-- TAB 3: EXERCISES -->
+  <section id="tab-exercises" class="hidden grid-2">
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h3 style="margin:0">Kho Động tác Gợi ý (1-Click tạo + cấp dữ liệu)</h3>
+          <span class="pill">Admin Only</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px">Bấm <b>Tạo &amp; Cấp dữ liệu</b> để thêm bài mới kèm đường cong chuẩn DTW + dữ liệu tập có nhãn HLV ngay lập tức (không cần gõ lệnh CLI).</p>
+        <div id="preset-list"></div>
+      </div>
+      <div class="card">
+        <h3>Danh sách Bài tập hiện có</h3>
+        <div id="exercise-list"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap">
+          <button class="btn blue ex-sub-btn" data-sub="builder">1. Tạo nhanh &amp; Cấp dữ liệu</button>
+          <button class="btn sec ex-sub-btn" data-sub="video">2. Quay Camera / Tải Video Mẫu</button>
+          <button class="btn sec ex-sub-btn" data-sub="sessions">3. Học từ Buổi tập CSDL</button>
+        </div>
+
+        <!-- SUB 1: BUILDER + SEED -->
+        <div id="ex-sub-builder">
+          <div class="row">
+            <div><label>Mã bài tập</label><input id="ex-code" placeholder="vd: bulgarian_split_squat"></div>
+            <div><label>Tên bài tập</label><input id="ex-name" placeholder="vd: Bulgarian Split Squat"></div>
+          </div>
+          <label>Hướng dẫn đặt camera cho người tập</label>
+          <input id="ex-cam-guide" value="Đặt camera ngang 90° hoặc chéo 35-45° thấy toàn thân.">
+          <div class="row">
+            <div>
+              <label>Tín hiệu tách rep</label>
+              <select id="ex-seg-sig">
+                <option value="knee_angle">knee_angle (góc gối — Squat / Lunge)</option>
+                <option value="hip_angle">hip_angle (góc hông — Deadlift / RDL)</option>
+                <option value="elbow_angle">elbow_angle (góc khuỷu — Row / Curl)</option>
+                <option value="bar_norm">bar_norm (độ cao tạ chuẩn hóa — Đẩy vai)</option>
+                <option value="bar_y">bar_y (độ cao tạ, cm)</option>
+                <option value="hip_y">hip_y (độ cao hông, cm)</option>
+              </select>
+            </div>
+            <div>
+              <label>Chiều chuyển động</label>
+              <select id="ex-seg-mode">
+                <option value="down_up">down_up (hạ xuống rồi lên)</option>
+                <option value="up_down">up_down (kéo/đẩy lên rồi hạ)</option>
+              </select>
+            </div>
+            <div><label>Biên độ tối thiểu</label><input id="ex-seg-range" type="number" value="28"></div>
+          </div>
+          <div style="margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+            <b style="font-size:12.5px;color:var(--accent2)">Khởi tạo Dữ liệu &amp; Huấn luyện ngay cho bài mới</b>
+            <label class="chk"><input type="checkbox" id="ex-gen-ref" checked> Tự tạo Đường cong Chuẩn DTW (Golden Reference)</label>
+            <div class="row" style="flex-wrap:wrap">
+              <div style="max-width:170px"><label style="margin-top:2px">Số buổi mẫu lưu CSDL</label><input id="ex-seed-count" type="number" value="6" min="0" max="30"></div>
+              <div style="padding-top:16px"><label class="chk"><input type="checkbox" id="ex-seed-labels" checked> Gắn nhãn HLV mẫu</label></div>
+              <div style="padding-top:16px"><label class="chk"><input type="checkbox" id="ex-seed-train"> Huấn luyện ML luôn</label></div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="btn-create-and-seed">Tạo Động Tác &amp; Dữ Liệu Ngay</button>
+            <button class="btn sec" id="btn-gen-template" style="flex:0 0 auto">Nạp vào JSON</button>
+          </div>
+          <div id="ex-seed-result" style="margin-top:10px;font-size:13px"></div>
+          <details style="margin-top:10px">
+            <summary style="cursor:pointer;font-size:12px;color:var(--muted)">Chỉnh sửa đặc tả JSON nâng cao (tùy chọn)</summary>
+            <textarea id="ex-json" style="margin-top:8px"></textarea>
+            <button class="btn sec" id="btn-save-ex" style="margin-top:6px">Lưu trực tiếp từ JSON</button>
+          </details>
+        </div>
+
+        <!-- SUB 2: LIVE CAM OR VIDEO UPLOAD -->
+        <div id="ex-sub-video" class="hidden">
+          <div class="row">
+            <div><label>Mã bài tập</label><input id="ref-code" placeholder="vd: bulgarian_split_squat"></div>
+            <div><label>Tên bài tập</label><input id="ref-name" placeholder="vd: Bulgarian Split Squat"></div>
+          </div>
+          <div class="row">
+            <div><label>Chiều cao người mẫu (cm)</label><input id="ref-height" type="number" value="170" min="120" max="220"></div>
+            <div>
+              <label>Tín hiệu tách rep</label>
+              <select id="ref-signal">
+                <option value="">Tự động phát hiện (Khuyên dùng)</option>
+                <option value="knee_angle">knee_angle (góc gối)</option>
+                <option value="hip_angle">hip_angle (góc hông)</option>
+                <option value="elbow_angle">elbow_angle (góc khuỷu)</option>
+                <option value="shoulder_angle">shoulder_angle (góc vai)</option>
+                <option value="bar_y">bar_y (độ cao tạ, cm)</option>
+                <option value="hip_y">hip_y (độ cao hông, cm)</option>
+              </select>
+            </div>
+            <div>
+              <label>Chiều chuyển động</label>
+              <select id="ref-mode">
+                <option value="">Tự động</option>
+                <option value="down_up">down_up</option>
+                <option value="up_down">up_down</option>
+              </select>
+            </div>
+          </div>
+          <label class="chk"><input type="checkbox" id="ref-append"> Gộp thêm vào bài tập đã tồn tại (cập nhật Golden Reference)</label>
+
+          <div style="margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <b style="font-size:13px;color:var(--accent2)">Cách A: Quay Camera Trực Tiếp ngay tại Admin</b>
+              <span class="pill" id="adm-cam-pill">Chưa bật</span>
+            </div>
+            <video id="adm-cam-video" autoplay playsinline muted style="width:100%;max-height:240px;background:#000;border-radius:8px;object-fit:cover"></video>
+            <div class="row" style="margin-top:8px">
+              <button class="btn blue" id="btn-adm-cam-open">Bật Camera Admin</button>
+              <button class="btn" id="btn-adm-cam-rec" disabled>Quay 3–5 Rep Mẫu</button>
+              <button class="btn danger hidden" id="btn-adm-cam-stop">Dừng &amp; Học Động Tác</button>
+            </div>
+          </div>
+
+          <div style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+            <b style="font-size:13px">Cách B: Hoặc tải 1 / nhiều file video mẫu (.mp4 / .mov / .webm)</b>
+            <div class="row" style="margin-top:6px">
+              <input id="ref-files" type="file" accept="video/*" multiple>
+              <button class="btn blue" id="btn-learn-ref" style="flex:0 0 auto">Học từ Video đã chọn</button>
+            </div>
+          </div>
+          <div id="ref-result" style="margin-top:10px;font-size:13px;line-height:1.5"></div>
+        </div>
+
+        <!-- SUB 3: LEARN FROM EXISTING DB SESSIONS -->
+        <div id="ex-sub-sessions" class="hidden">
+          <p style="font-size:12px;color:var(--muted);margin-top:0">Chọn các buổi tập thật có dữ liệu khớp (`SESSION_POSE BLOB`) đã lưu trong CSDL để tách đường cong chuẩn thành bài tập mới.</p>
+          <div class="row">
+            <div><label>Mã bài tập mới</label><input id="sess-ref-code" placeholder="vd: pause_squat"></div>
+            <div><label>Tên bài tập</label><input id="sess-ref-name" placeholder="vd: Pause Squat 2s"></div>
+          </div>
+          <label class="chk"><input type="checkbox" id="sess-ref-append"> Gộp thêm vào bài đã có</label>
+          <div class="row" style="margin:6px 0">
+            <b style="font-size:12.5px">Chọn buổi tập trong CSDL:</b>
+            <button class="btn sec" onclick="loadRefSessionCandidates()" style="flex:0 0 auto;padding:4px 10px">Làm mới</button>
+          </div>
+          <div id="sess-ref-candidates" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--bg)"></div>
+          <button class="btn blue" id="btn-learn-from-sessions" style="width:100%;margin-top:8px">Học Bài Mới từ Buổi Tập Đã Chọn</button>
+          <div id="sess-ref-result" style="margin-top:8px;font-size:13px"></div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="ex-inspector-card"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TOOLS (DEMO & REANALYZE) -->
+  <section id="tab-tools" class="hidden grid-2">
+    <div class="card">
+      <h3>Tạo Dữ liệu Demo (Kiểm thử mô hình)</h3>
+      <label>Bài tập</label><select id="demo-exercise"></select>
+      <label>Số buổi</label><input id="demo-count" type="number" value="5" min="1" max="30">
+      <label class="chk"><input type="checkbox" id="demo-labels" checked> Kèm nhãn HLV giả lập</label>
+      <button class="btn blue" id="btn-demo" style="width:100%">Chạy Demo</button>
+    </div>
+    <div class="card">
+      <h3>Phân tích lại hàng loạt từ SESSION_POSE BLOB</h3>
+      <label>Lọc theo bài tập (để trống = tất cả)</label>
+      <select id="reall-exercise"><option value="">Tất cả bài tập</option></select>
+      <button class="btn" id="btn-reanalyze-all" style="margin-top:12px">Chạy Re-analyze All</button>
+      <div id="reall-result" style="margin-top:10px;font-size:13px"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let EXERCISES = [];
+
+$("#admin-token").value = sessionStorage.getItem("gympt_admin_token") || "";
+$("#admin-token").onchange = () => sessionStorage.setItem("gympt_admin_token", $("#admin-token").value);
+
+async function verifyAndEnterAdmin(tokenVal, fromGate = false) {
+  const tok = (tokenVal ?? $("#admin-token").value).trim();
+  $("#admin-token").value = tok;
+  sessionStorage.setItem("gympt_admin_token", tok);
+  try {
+    const h = await api("/api/health");
+    $("#admin-mode-pill").textContent = h.admin_protected ? "Có bảo vệ Token" : "Chế độ nội bộ (không cần Token)";
+    await api("/api/admin/users");
+    $("#admin-gate").classList.add("hidden");
+    $("#adm-gate-err").textContent = "";
+    if (h.admin_protected) $("#admin-mode-pill").textContent = "Admin đã xác thực";
+    await Promise.all([refreshAll(), loadAdminUsers()]);
+    toast(h.admin_protected ? "Đã xác thực Admin!" : "Đang dùng chế độ nội bộ (chưa đặt GYMPT_ADMIN_TOKEN).");
+  } catch (e) {
+    if (fromGate) $("#adm-gate-err").textContent = e.message;
+    $("#admin-gate").classList.remove("hidden");
+    toast(e.message, true);
+  }
+}
+
+$("#btn-admin-verify").onclick = () => verifyAndEnterAdmin($("#admin-token").value, false);
+$("#admin-token").onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); verifyAndEnterAdmin($("#admin-token").value, false); } };
+$("#adm-gate-form").onsubmit = (ev) => { ev.preventDefault(); verifyAndEnterAdmin($("#adm-gate-token").value, true); };
+
+function toast(msg, isErr = false) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.style.borderColor = isErr ? "var(--err)" : "var(--accent2)";
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.style.display = "none", 4200);
+}
+
+async function api(url, opts = {}) {
+  const headers = {...(opts.headers || {})};
+  const tok = $("#admin-token").value.trim();
+  if (tok) headers["X-Admin-Token"] = tok;
+  const res = await fetch(url, {...opts, headers});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || res.statusText);
+  return data;
+}
+
+$$("nav button[data-tab]").forEach(btn => {
+  btn.onclick = () => {
+    $$("nav button[data-tab]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = btn.dataset.tab;
+    ["users", "athletes", "models", "labeling", "exercises", "tools"].forEach(id => $("#tab-" + id).classList.toggle("hidden", id !== t));
+    if (t === "users") loadAdminUsers();
+    if (t === "athletes") loadAdminOverview();
+    if (t === "models") loadModels();
+    if (t === "labeling") { loadLabelQueue(); loadAdminSessions(); }
+    if (t === "exercises") { loadPresets(); loadRefSessionCandidates(); }
+  };
+});
+
+$$(".ex-sub-btn").forEach(btn => {
+  btn.onclick = () => {
+    $$(".ex-sub-btn").forEach(b => { b.classList.remove("blue"); b.classList.add("sec"); });
+    btn.classList.remove("sec"); btn.classList.add("blue");
+    const sub = btn.dataset.sub;
+    ["builder", "video", "sessions"].forEach(id => $("#ex-sub-" + id).classList.toggle("hidden", id !== sub));
+    if (sub === "sessions") loadRefSessionCandidates();
+  };
+});
+
+async function refreshAll() {
+  const [h, st, exs] = await Promise.all([api("/api/health"), api("/api/stats"), api("/api/exercises")]);
+  EXERCISES = exs;
+  $("#backend-pill").textContent = `${h.backend.toUpperCase()} · Gemini: ${h.gemini_configured ? "OK" : "Chưa có key"}`;
+  $("#stats-bar").textContent = `Buổi: ${st.sessions} · Reps: ${st.reps} · Đã gán nhãn: ${st.labeled_reps} · Models: ${st.models}`;
+  const opts = exs.map(e => `<option value="${e.code}">${e.name} (${e.code})</option>`).join("");
+  $("#train-exercise").innerHTML = opts;
+  $("#demo-exercise").innerHTML = opts;
+  $("#reall-exercise").innerHTML = `<option value="">Tất cả bài tập</option>` + opts;
+  $("#adm-filter-ex").innerHTML = `<option value="">Tất cả bài tập</option>` + opts;
+  $("#exercise-list").innerHTML = exs.map(e => `
+    <div class="list-item" onclick='inspectEx(${JSON.stringify(e.code)})'>
+      <div class="top">
+        <span>${e.name}</span>
+        <span>${e.reference_template ? `<span class="pill" style="color:var(--accent);border-color:var(--accent)">DTW ${e.reference_template.n_reps}r</span> ` : ""}<span class="pill">${e.is_builtin ? "built-in" : "custom"}</span></span>
+      </div>
+      <div class="sub">${e.code} · ${e.segmentation.mode}:${e.segmentation.signal}</div>
+    </div>`).join("");
+}
+
+function drawReferenceCurves(canvas, ref) {
+  if (!canvas || !ref || !ref.mean) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width = Math.max(520, canvas.clientWidth * 2), H = canvas.height = 360;
+  ctx.clearRect(0, 0, W, H);
+  const sigs = (ref.active_signals || Object.keys(ref.mean)).slice(0, 4);
+  if (!sigs.length) return;
+  const colors = ["#22c55e", "#38bdf8", "#f59e0b", "#a78bfa"];
+  const padL = 54, padR = 24, padT = 38, padB = 34;
+  let minV = Infinity, maxV = -Infinity;
+  sigs.forEach(k => (ref.mean[k] || []).forEach(v => { if (v < minV) minV = v; if (v > maxV) maxV = v; }));
+  if (!isFinite(minV) || maxV === minV) { minV = 0; maxV = 180; }
+  minV -= 10; maxV += 10;
+  const M = (ref.mean[sigs[0]] || []).length || 40;
+  const xOf = i => padL + (i / Math.max(1, M - 1)) * (W - padL - padR);
+  const yOf = v => H - padB - ((v - minV) / (maxV - minV)) * (H - padT - padB);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(f => {
+    const val = minV + f * (maxV - minV), y = yOf(val);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = "#8b949e"; ctx.font = "16px system-ui"; ctx.fillText(`${Math.round(val)}°`, 8, y + 5);
+  });
+
+  sigs.forEach((k, idx) => {
+    const col = colors[idx % colors.length], arr = ref.mean[k] || [];
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
+    arr.forEach((v, i) => i ? ctx.lineTo(xOf(i), yOf(v)) : ctx.moveTo(xOf(i), yOf(v)));
+    ctx.stroke();
+    ctx.fillStyle = col; ctx.font = "17px system-ui"; ctx.fillText(k, padL + idx * 135, 24);
+  });
+  ctx.fillStyle = "#8b949e"; ctx.font = "15px system-ui";
+  ctx.fillText("Pha rep: 0% (bắt đầu)", padL, H - 10);
+  ctx.fillText("100% (kết thúc)", W - padR - 110, H - 10);
+}
+
+window.inspectEx = (code) => {
+  const ex = EXERCISES.find(e => e.code === code);
+  if (!ex) return;
+  $("#ex-code").value = ex.is_builtin ? ex.code + "_custom" : ex.code;
+  $("#ex-name").value = ex.name + (ex.is_builtin ? " (Custom)" : "");
+  $("#ex-cam-guide").value = ex.camera_guide || "";
+  if (ex.segmentation) {
+    $("#ex-seg-sig").value = ex.segmentation.signal;
+    $("#ex-seg-mode").value = ex.segmentation.mode;
+    $("#ex-seg-range").value = ex.segmentation.min_range;
+  }
+  const clone = JSON.parse(JSON.stringify(ex));
+  if (ex.is_builtin) { clone.code = $("#ex-code").value; clone.name = $("#ex-name").value; }
+  delete clone.is_builtin;
+  $("#ex-json").value = JSON.stringify(clone, null, 2);
+
+  const card = $("#ex-inspector-card");
+  card.classList.remove("hidden");
+  const chks = (ex.checks || []).map(c => `<li><b>${c.label}</b> (${c.key}) — ${c.direction === "none" ? "chỉ số theo dõi" : `Đạt: ${c.ok}, Ranh giới: ${c.border}`}</li>`).join("");
+  card.innerHTML = `
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">${ex.name} <small style="color:var(--muted)">(${ex.code})</small></h3>
+        <div style="font-size:12px;color:var(--muted)">${ex.description || ex.camera_guide || ""}</div>
+      </div>
+      <div class="row" style="flex:0 0 auto;gap:6px">
+        <button class="btn blue" onclick='seedMoreForExercise(${JSON.stringify(ex.code)})'>+ Sinh 5 buổi mẫu (CSDL)</button>
+        ${!ex.is_builtin ? `<button class="btn danger" onclick='deleteCustomEx(${JSON.stringify(ex.code)})'>Xóa bài</button>` : ""}
+      </div>
+    </div>
+    ${ex.reference_template ? `
+      <div style="font-size:12.5px;margin-bottom:6px;color:var(--accent)">
+        Đã có Đường cong Chuẩn DTW (${ex.reference_template.n_reps} rep mẫu · Khớp chính: ${(ex.reference_template.active_signals || []).join(", ")})
+      </div>
+      <canvas id="cv-ex-ref" style="width:100%;height:185px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:10px"></canvas>
+    ` : `<p style="font-size:12px;color:var(--muted)">Bài này chưa gắn Golden Reference DTW (đang dùng bộ luật động học).</p>`}
+    <b style="font-size:12.5px">Bộ luật đánh giá (${(ex.checks || []).length} hạng mục):</b>
+    <ul style="font-size:12.5px;padding-left:18px;margin:6px 0">${chks}</ul>`;
+  if (ex.reference_template) drawReferenceCurves($("#cv-ex-ref"), ex.reference_template);
+};
+
+let PRESETS = [];
+async function loadPresets() {
+  try {
+    PRESETS = await api("/api/admin/exercise-presets");
+    $("#preset-list").innerHTML = PRESETS.map(p => {
+      const exists = EXERCISES.some(e => e.code === p.code);
+      return `<div class="list-item" style="cursor:default">
+        <div class="top"><span>${p.spec.name}</span><span class="pill">${p.spec.segmentation.mode}:${p.spec.segmentation.signal}</span></div>
+        <div class="sub" style="margin-bottom:6px">${p.spec.description}</div>
+        <div class="row" style="gap:6px">
+          <button class="btn sec" style="padding:5px 9px;font-size:12px" onclick='fillPresetBuilder(${JSON.stringify(p.code)})'>Nạp để sửa</button>
+          <button class="btn blue" style="padding:5px 9px;font-size:12px" onclick='quickCreatePreset(${JSON.stringify(p.code)})'>${exists ? "Cập nhật &amp; Thêm dữ liệu" : "Tạo &amp; Cấp dữ liệu ngay"}</button>
+        </div>
+      </div>`;
+    }).join("");
+  } catch {}
+}
+
+window.fillPresetBuilder = (code) => {
+  const p = PRESETS.find(x => x.code === code);
+  if (!p) return;
+  const s = p.spec;
+  $("#ex-code").value = s.code;
+  $("#ex-name").value = s.name;
+  $("#ex-cam-guide").value = s.camera_guide || "";
+  $("#ex-seg-sig").value = s.segmentation.signal;
+  $("#ex-seg-mode").value = s.segmentation.mode;
+  $("#ex-seg-range").value = s.segmentation.min_range;
+  $("#ex-json").value = JSON.stringify(s, null, 2);
+  $$(".ex-sub-btn")[0].click();
+  toast(`Đã nạp mẫu '${s.name}' vào Trình tạo.`);
+};
+
+window.quickCreatePreset = async (code) => {
+  const p = PRESETS.find(x => x.code === code);
+  if (!p) return;
+  try {
+    toast(`Đang tạo '${p.spec.name}' + Đường cong DTW + 6 buổi mẫu...`);
+    const res = await api("/api/admin/exercises/create-and-seed", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({spec: p.spec, generate_reference: true, seed_sessions: 6, with_labels: true, auto_train_model: false}),
+    });
+    toast(`Đã tạo '${res.spec.code}' kèm ${res.seeded_sessions.length} buổi dữ liệu mẫu!`);
+    await refreshAll();
+    inspectEx(res.spec.code);
+  } catch (e) { toast(e.message, true); }
+};
+
+window.seedMoreForExercise = async (code) => {
+  try {
+    const res = await api("/api/demo", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({exercise: code, sessions: 5, with_labels: true, seed: Date.now() % 10000}),
+    });
+    toast(`Đã sinh thêm ${res.created.length} buổi dữ liệu mẫu cho '${code}'!`);
+    await refreshAll();
+  } catch (e) { toast(e.message, true); }
+};
+
+window.deleteCustomEx = async (code) => {
+  try {
+    await api(`/api/exercises/${encodeURIComponent(code)}`, {method: "DELETE"});
+    toast(`Đã xóa động tác '${code}'.`);
+    $("#ex-inspector-card").classList.add("hidden");
+    await refreshAll();
+  } catch (e) { toast(e.message, true); }
+};
+
+async function loadModels() {
+  const [rows, at] = await Promise.all([api("/api/models"), api("/api/auto-train")]);
+  const last = at.last;
+  $("#autotrain-banner").innerHTML = last
+    ? `<b>Auto-train ngầm (${at.status}):</b> ${last.message} <small>(${last.updated_at})</small>`
+    : `<b>Auto-train ngầm:</b> Đang bật (tự train sau mỗi buổi quay thật &amp; gán nhãn HLV).`;
+  $("#models-tbody").innerHTML = rows.map(m => {
+    const mae = m.metrics && (m.metrics.mae_coach ?? m.metrics.mae_all);
+    return `<tr>
+      <td>#${m.model_id}</td><td>${m.exercise_code}</td><td>v${m.version_no}</td>
+      <td>${m.algo || "-"}</td>
+      <td>${m.is_active ? "<span class='pill'>ACTIVE</span>" : ""}</td>
+      <td>${m.validated ? "yes" : "no"}</td><td>${m.n_reps} (${m.n_coach_reps})</td>
+      <td>${(m.alpha || 0).toFixed(2)}</td><td>${mae != null ? mae.toFixed(2) : "-"}</td>
+      <td><button class="btn sec" style="padding:4px 9px" onclick="activateModel(${m.model_id})">Kích hoạt</button></td>
+    </tr>`;
+  }).join("");
+}
+
+window.activateModel = async (mid) => {
+  try { await api(`/api/models/${mid}/activate`, {method: "POST"}); toast(`Đã kích hoạt model #${mid}`); loadModels(); }
+  catch (e) { toast(e.message, true); }
+};
+
+$("#btn-train").onclick = async () => {
+  try {
+    const m = await api("/api/train", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({exercise: $("#train-exercise").value, include_demo: $("#train-demo").checked, force: $("#train-force").checked}),
+    });
+    $("#train-result").innerHTML = `<b>Hoàn tất:</b> model #${m.model_id} (${m.best_regressor || "-"}), ${m.n_reps} rep / ${m.n_sessions} buổi, alpha=${m.alpha.toFixed(2)}, ${m.promoted ? "ĐÃ KÍCH HOẠT" : "chưa kích hoạt"}.`;
+    toast("Huấn luyện xong!"); loadModels(); refreshAll();
+  } catch (e) { toast(e.message, true); }
+};
+
+async function loadLabelQueue() {
+  const rows = await api("/api/label-queue?limit=15");
+  $("#label-queue-list").innerHTML = rows.length ? rows.map(r => `
+    <div class="list-item" onclick="openLabelSession(${r.session_id})">
+      <div class="top"><span>Buổi #${r.session_id} · ${r.exercise_code} · Rep ${r.rep_no}</span><span class="pill" style="color:#fde68a;border-color:var(--warn)">${r.priority_score}</span></div>
+      <div class="sub">Luật: ${Math.round(r.rule_score || 0)} · ${(r.reasons || []).join(", ")}</div>
+    </div>`).join("") : `<p style="color:var(--muted);font-size:13px">Không có rep chờ chấm.</p>`;
+}
+
+async function loadAdminSessions() {
+  const rows = await api("/api/sessions?limit=25");
+  $("#admin-sessions-list").innerHTML = rows.map(r => `
+    <div class="list-item" onclick="openLabelSession(${r.session_id})">
+      <div class="top"><span>#${r.session_id} · ${r.username} · ${r.exercise_code}</span><span>${Math.round(r.avg_score || 0)}/100</span></div>
+      <div class="sub">${String(r.recorded_at).slice(0, 19)} · ${r.n_reps} rep</div>
+    </div>`).join("");
+}
+
+window.openLabelSession = async (sid) => {
+  const data = await api(`/api/sessions/${sid}`);
+  const s = data.session, reps = data.reps, spec = data.exercise_spec;
+  const flagKeys = (spec && spec.checks ? spec.checks.filter(c => c.direction !== "none") : []);
+  $("#admin-label-panel").innerHTML = `
+    <div class="row" style="margin-bottom:10px">
+      <h3 style="margin:0">Gán nhãn Buổi #${s.session_id} (${s.username} · ${s.exercise_code})</h3>
+      <input id="lbl-coach" value="hlv_admin" style="max-width:150px">
+    </div>
+    ${reps.map(r => {
+      const prio = r.label_priority || {priority_score: 0, reasons: []};
+      return `<div class="rep-label-box">
+        <div class="row" style="flex-wrap:wrap">
+          <b>Rep ${r.rep_no} (luật: ${Math.round(r.rule_score)} · máy: ${Math.round(r.final_score)}/100)</b>
+          ${prio.priority_score >= 25 ? `<span class="pill" style="color:#fde68a;border-color:var(--warn)">Ưu tiên: ${prio.reasons.join(", ")}</span>` : ""}
+          <input type="number" class="lbl-score" min="0" max="100" value="${Math.round(r.final_score)}" style="max-width:100px">
+          <button class="btn sec" style="max-width:110px" onclick="saveLabel(${r.rep_id}, this)">Lưu nhãn</button>
+        </div>
+        <div class="flag-pills">${flagKeys.map(c => {
+          const isBad = r.status && r.status[c.key] && r.status[c.key] !== "ok";
+          return `<span class="flag-pill ${isBad ? "on" : ""}" data-key="${c.key}" onclick="this.classList.toggle('on')">${c.label}</span>`;
+        }).join("")}</div>
+      </div>`;
+    }).join("")}`;
+};
+
+window.saveLabel = async (repId, btn) => {
+  const box = btn.closest(".rep-label-box");
+  const score = parseFloat(box.querySelector(".lbl-score").value);
+  const flags = {};
+  box.querySelectorAll(".flag-pill").forEach(p => flags[p.dataset.key] = p.classList.contains("on"));
+  try {
+    await api(`/api/reps/${repId}/label`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({labeler: $("#lbl-coach").value || "hlv_admin", coach_score: score, flags}),
+    });
+    toast(`Đã lưu nhãn rep #${repId} & kích hoạt Auto-train!`);
+    refreshAll();
+  } catch (e) { toast(e.message, true); }
+};
+
+function buildSpecFromBuilder() {
+  const code = ($("#ex-code").value || "custom_lift").trim().toLowerCase().replace(/\s+/g, "_");
+  const name = ($("#ex-name").value || "").trim() || "Bài tập tùy chỉnh";
+  const sig = $("#ex-seg-sig").value, mode = $("#ex-seg-mode").value, rng = parseFloat($("#ex-seg-range").value) || 25;
+  const camGuide = $("#ex-cam-guide").value.trim() || "Đặt camera ngang 90° thấy toàn thân.";
+  const metrics = [
+    {key: "torso_lean", signal: "torso_lean", agg: "max"},
+    {key: "bar_drift", signal: "bar_x", agg: "bar_drift_cm"},
+    {key: "peak_speed", signal: "bar_speed", agg: "concentric_peak_speed"},
+    {key: "avg_speed", signal: "bar_speed", agg: "concentric_avg_speed"},
+    {key: "speed_ratio", signal: "peak_speed", agg: "speed_ratio"},
+  ];
+  const checks = [];
+  if (sig === "knee_angle") {
+    metrics.unshift({key: "bottom_knee", signal: "knee_angle", agg: "min"});
+    checks.push({key: "bottom_knee", label: "Độ sâu (góc gối đáy)", fmt_pattern: "{v:.0f}°", direction: "low_good", ok: 98, border: 114,
+      msg: {ok: "đạt độ sâu chuẩn", borderline: "hơi nông", error: "quá nông"}, fix: "Hạ hông sâu hơn để đùi song song sàn."});
+  } else if (sig === "hip_angle") {
+    metrics.unshift({key: "hinge_depth", signal: "hip_angle", agg: "min"});
+    checks.push({key: "hinge_depth", label: "Góc gập hông đáy", fmt_pattern: "{v:.0f}°", direction: "low_good", ok: 95, border: 115,
+      msg: {ok: "gập hông chuẩn", borderline: "hơi nông", error: "chưa gập đủ hông"}, fix: "Đẩy hông ra sau rõ hơn khi hạ tạ."});
+  } else if (sig === "elbow_angle") {
+    metrics.unshift({key: "elbow_peak", signal: "elbow_angle", agg: "min"});
+    checks.push({key: "elbow_peak", label: "Độ co khuỷu đỉnh", fmt_pattern: "{v:.0f}°", direction: "low_good", ok: 75, border: 95,
+      msg: {ok: "đủ biên độ co", borderline: "hơi nông", error: "thiếu biên độ co tay"}, fix: "Kéo/cuốn hết biên độ về gần thân."});
+  }
+  checks.push(
+    {key: "torso_lean", label: "Độ đổ thân tối đa", fmt_pattern: "{v:.0f}°", direction: "low_good", ok: 40, border: 55,
+     msg: {ok: "thân ổn định", borderline: "hơi đổ thân", error: "đổ thân quá mức"}, fix: "Giữ core siết chặt hơn."},
+    {key: "peak_speed", label: "Tốc độ đỉnh", fmt_pattern: "{v:.2f} m/s", direction: "none"},
+  );
+  return {
+    code, name, camera_guide: camGuide,
+    segmentation: {signal: sig, mode, min_range: rng, min_duration_s: 0.5, enter_frac: mode === "down_up" ? 0.78 : 0.22, peak_frac: mode === "down_up" ? 0.35 : 0.68},
+    metrics, checks,
+  };
+}
+
+$("#btn-gen-template").onclick = () => {
+  $("#ex-json").value = JSON.stringify(buildSpecFromBuilder(), null, 2);
+};
+
+$("#btn-create-and-seed").onclick = async () => {
+  const code = ($("#ex-code").value || "").trim().toLowerCase().replace(/\s+/g, "_");
+  const name = ($("#ex-name").value || "").trim();
+  if (!code || !name) return toast("Vui lòng nhập Mã bài tập và Tên bài tập.", true);
+  let specObj;
+  try {
+    const parsed = $("#ex-json").value.trim() ? JSON.parse($("#ex-json").value) : buildSpecFromBuilder();
+    specObj = parsed && parsed.code === code ? parsed : buildSpecFromBuilder();
+  } catch { specObj = buildSpecFromBuilder(); }
+  specObj.code = code; specObj.name = name;
+  const seedN = parseInt($("#ex-seed-count").value) || 0;
+  const box = $("#ex-seed-result");
+  const btn = $("#btn-create-and-seed");
+  btn.disabled = true;
+  box.innerHTML = `<span style="color:var(--accent2)">Đang tạo bài tập '${code}' và sinh ${seedN} buổi dữ liệu...</span>`;
+  try {
+    const res = await api("/api/admin/exercises/create-and-seed", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        spec: specObj,
+        generate_reference: $("#ex-gen-ref").checked,
+        seed_sessions: seedN,
+        with_labels: $("#ex-seed-labels").checked,
+        auto_train_model: $("#ex-seed-train").checked,
+      }),
+    });
+    const trTxt = res.train_result ? (res.train_result.model_id ? ` · Model ML #${res.train_result.model_id}` : ` · ML: ${res.train_result.skipped}`) : "";
+    box.innerHTML = `<div class="ok">Đã tạo <b>${res.spec.name}</b> (<code>${res.spec.code}</code>) · ${res.seeded_sessions.length} buổi dữ liệu mẫu trong CSDL${trTxt}.</div>`;
+    toast(`Đã tạo bài mới '${res.spec.code}' & dữ liệu sẵn sàng!`);
+    await refreshAll();
+    inspectEx(res.spec.code);
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--err)">Lỗi: ${e.message}</div>`;
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// Quay Camera Admin trực tiếp để học bài tập mới
+const ADM_CAM = {stream: null, rec: null, chunks: []};
+$("#btn-adm-cam-open").onclick = async () => {
+  if (ADM_CAM.stream) {
+    ADM_CAM.stream.getTracks().forEach(t => t.stop()); ADM_CAM.stream = null;
+    $("#adm-cam-video").srcObject = null; $("#adm-cam-pill").textContent = "Đã tắt";
+    $("#btn-adm-cam-open").textContent = "Bật Camera Admin"; $("#btn-adm-cam-rec").disabled = true;
+    return;
+  }
+  try {
+    ADM_CAM.stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}}, audio: false});
+    $("#adm-cam-video").srcObject = ADM_CAM.stream; await $("#adm-cam-video").play();
+    $("#adm-cam-pill").textContent = "Sẵn sàng quay mẫu";
+    $("#btn-adm-cam-open").textContent = "Tắt Camera"; $("#btn-adm-cam-rec").disabled = false;
+  } catch (e) { toast("Không mở được camera Admin: " + e.message, true); }
+};
+
+$("#btn-adm-cam-rec").onclick = () => {
+  const code = ($("#ref-code").value || "").trim().toLowerCase().replace(/\s+/g, "_");
+  const name = ($("#ref-name").value || "").trim();
+  if (!code || !name) return toast("Nhập Mã bài tập và Tên bài tập trước khi quay mẫu.", true);
+  if (!ADM_CAM.stream) return;
+  const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+  ADM_CAM.chunks = [];
+  ADM_CAM.rec = new MediaRecorder(ADM_CAM.stream, {mimeType: mime});
+  ADM_CAM.rec.ondataavailable = e => { if (e.data && e.data.size > 0) ADM_CAM.chunks.push(e.data); };
+  ADM_CAM.rec.onstop = async () => {
+    const blob = new Blob(ADM_CAM.chunks, {type: "video/webm"});
+    const box = $("#ref-result");
+    box.innerHTML = `<span style="color:var(--accent2)">Đang trích xuất khớp 3D từ video vừa quay &amp; dựng DTW...</span>`;
+    try {
+      const qs = new URLSearchParams({
+        code, name, filename: "admin_reference.webm",
+        height: String(parseFloat($("#ref-height").value) || 170),
+        append: $("#ref-append").checked ? "true" : "false",
+      });
+      if ($("#ref-signal").value) qs.set("signal", $("#ref-signal").value);
+      if ($("#ref-mode").value) qs.set("mode", $("#ref-mode").value);
+      const res = await api(`/api/exercises/from-reference-raw?${qs}`, {method: "POST", body: blob});
+      const s = res.summary;
+      box.innerHTML = `<div style="color:var(--accent)">Đã học từ Camera Admin: <b>${s.name}</b> (<code>${s.code}</code>) · ${s.n_reference_reps} rep mẫu!</div>`;
+      toast(`Đã tạo bài mới '${s.code}' từ Camera Admin!`);
+      await refreshAll();
+      inspectEx(s.code);
+    } catch (e) { box.innerHTML = `<div style="color:var(--err)">${e.message}</div>`; toast(e.message, true); }
+  };
+  ADM_CAM.rec.start(250);
+  $("#adm-cam-pill").textContent = "ĐANG QUAY MẪU...";
+  $("#btn-adm-cam-rec").classList.add("hidden"); $("#btn-adm-cam-stop").classList.remove("hidden");
+};
+
+$("#btn-adm-cam-stop").onclick = () => {
+  if (ADM_CAM.rec && ADM_CAM.rec.state !== "inactive") {
+    $("#btn-adm-cam-stop").classList.add("hidden"); $("#btn-adm-cam-rec").classList.remove("hidden");
+    $("#adm-cam-pill").textContent = "Đang xử lý...";
+    ADM_CAM.rec.stop();
+  }
+};
+
+window.loadRefSessionCandidates = async () => {
+  try {
+    const rows = await api("/api/sessions?limit=40");
+    const withPose = rows.filter(r => r.has_pose);
+    $("#sess-ref-candidates").innerHTML = withPose.length ? withPose.map(r => `
+      <label class="chk" style="margin:4px 0">
+        <input type="checkbox" class="sess-ref-chk" value="${r.session_id}">
+        <span>#${r.session_id} · <b>${r.username}</b> · ${r.exercise_code} (${r.n_reps} rep, điểm ${Math.round(r.avg_score || 0)})</span>
+      </label>`).join("") : `<span style="font-size:12px;color:var(--muted)">Chưa có buổi nào lưu SESSION_POSE BLOB.</span>`;
+  } catch {}
+};
+
+$("#btn-learn-from-sessions").onclick = async () => {
+  const code = ($("#sess-ref-code").value || "").trim().toLowerCase().replace(/\s+/g, "_");
+  const name = ($("#sess-ref-name").value || "").trim();
+  const sids = $$(".sess-ref-chk:checked").map(x => parseInt(x.value));
+  if (!code || !name) return toast("Nhập Mã bài tập và Tên bài tập.", true);
+  if (!sids.length) return toast("Hãy chọn ít nhất 1 buổi tập trong danh sách.", true);
+  const box = $("#sess-ref-result");
+  try {
+    const res = await api("/api/exercises/from-sessions", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({code, name, session_ids: sids, append: $("#sess-ref-append").checked}),
+    });
+    box.innerHTML = `<div style="color:var(--accent)">Đã học bài <b>${res.summary.name}</b> (${res.summary.n_reference_reps} rep · ${res.summary.active_signals.join(", ")})</div>`;
+    toast(`Đã tạo bài '${res.spec.code}' từ ${sids.length} buổi tập CSDL!`);
+    await refreshAll();
+    inspectEx(res.spec.code);
+  } catch (e) { box.innerHTML = `<div style="color:var(--err)">${e.message}</div>`; toast(e.message, true); }
+};
+
+$("#btn-save-ex").onclick = async () => {
+  try {
+    const saved = await api("/api/exercises", {method: "POST", headers: {"Content-Type": "application/json"}, body: $("#ex-json").value});
+    toast(`Đã lưu bài tập '${saved.code}'!`); refreshAll();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("#btn-learn-ref").onclick = async () => {
+  const code = ($("#ref-code").value || "").trim().toLowerCase().replace(/\s+/g, "_");
+  const name = ($("#ref-name").value || "").trim();
+  const files = $("#ref-files").files;
+  if (!code || !name) return toast("Vui lòng nhập Mã bài tập và Tên bài tập.", true);
+  if (!files || !files.length) return toast("Vui lòng chọn ít nhất 1 video mẫu chuẩn.", true);
+
+  const btn = $("#btn-learn-ref");
+  const box = $("#ref-result");
+  btn.disabled = true;
+  let lastRes = null;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const isAppend = $("#ref-append").checked || i > 0;
+      box.innerHTML = `<span style="color:var(--accent2)">Đang trích xuất khớp &amp; dựng mẫu DTW (${i + 1}/${files.length}: ${f.name})...</span>`;
+      const qs = new URLSearchParams({
+        code, name,
+        filename: f.name || "reference.mp4",
+        height: String(parseFloat($("#ref-height").value) || 170),
+        append: isAppend ? "true" : "false",
+      });
+      if ($("#ref-signal").value) qs.set("signal", $("#ref-signal").value);
+      if ($("#ref-mode").value) qs.set("mode", $("#ref-mode").value);
+      lastRes = await api(`/api/exercises/from-reference-raw?${qs}`, {
+        method: "POST",
+        headers: {"Content-Type": f.type || "application/octet-stream"},
+        body: f,
+      });
+    }
+    if (lastRes && lastRes.summary) {
+      const s = lastRes.summary;
+      box.innerHTML = `<div class="ok">Đã học &amp; lưu <b>${s.name}</b> (<code>${s.code}</code>)</div>
+        <div>• Tách rep tự động: <code>${s.segmentation.mode}:${s.segmentation.signal}</code> (min_range ${Number(s.segmentation.min_range).toFixed(1)})</div>
+        <div>• Tổng rep mẫu DTW: <b>${s.n_reference_reps} rep</b></div>
+        <div>• Khớp hoạt động chính: <code>${(s.active_signals || []).join(", ")}</code></div>`;
+      const clone = JSON.parse(JSON.stringify(lastRes.spec));
+      delete clone.is_builtin;
+      $("#ex-code").value = clone.code;
+      $("#ex-name").value = clone.name;
+      $("#ex-json").value = JSON.stringify(clone, null, 2);
+      toast(`Đã học bài tập '${s.code}' từ ${files.length} video mẫu!`);
+      await refreshAll();
+    }
+  } catch (e) {
+    box.innerHTML = `<div class="err">Lỗi học video mẫu: ${e.message}</div>`;
+    toast(e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("#btn-demo").onclick = async () => {
+  try {
+    const res = await api("/api/demo", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({exercise: $("#demo-exercise").value, sessions: parseInt($("#demo-count").value) || 5, with_labels: $("#demo-labels").checked}),
+    });
+    toast(`Đã tạo ${res.created.length} buổi demo!`); refreshAll();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("#btn-reanalyze-all").onclick = async () => {
+  try {
+    const ex = $("#reall-exercise").value || null;
+    const res = await api("/api/reanalyze-all", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({exercise: ex})});
+    $("#reall-result").textContent = `Đã phân tích lại ${res.updated.length}/${res.total} buổi.`;
+    toast("Hoàn tất Re-analyze All!");
+  } catch (e) { toast(e.message, true); }
+};
+
+let ADMIN_SELECTED_ATHLETE = "";
+
+window.selectAdminAthlete = (u) => {
+  ADMIN_SELECTED_ATHLETE = u || "";
+  loadAdminOverview();
+};
+
+window.loadAdminOverview = async () => {
+  try {
+    const qs = new URLSearchParams({limit: "150"});
+    if (ADMIN_SELECTED_ATHLETE) qs.set("athlete", ADMIN_SELECTED_ATHLETE);
+    if ($("#adm-filter-ex").value) qs.set("exercise", $("#adm-filter-ex").value);
+    if ($("#adm-search").value.trim()) qs.set("q", $("#adm-search").value.trim());
+    const data = await api(`/api/admin/overview?${qs}`);
+
+    $("#adm-all-cnt").textContent = `${data.stats.sessions} buổi`;
+    $("#adm-ath-all").classList.toggle("active", !ADMIN_SELECTED_ATHLETE);
+    $("#adm-athletes-list").innerHTML = (data.athletes || []).map(a => `
+      <div class="list-item ${ADMIN_SELECTED_ATHLETE === a.username ? "active" : ""}" onclick='selectAdminAthlete(${JSON.stringify(a.username)})'>
+        <div class="top">
+          <span>${a.full_name || a.username} <small style="color:var(--muted)">(@${a.username})</small></span>
+          <span class="pill">${a.total_sessions} buổi</span>
+        </div>
+        <div class="sub">
+          ${a.total_reps} rep · Vol ${(a.total_volume_kg || 0).toLocaleString()} kg · TB ${a.avg_score ?? "—"}/100
+          ${a.pain_flags ? ` · <span style="color:var(--err)">${a.pain_flags} cảnh báo đau</span>` : ""}
+        </div>
+      </div>`).join("") || `<p style="color:var(--muted);font-size:13px">Chưa có học viên nào.</p>`;
+
+    const rows = data.sessions || [];
+    $("#adm-sessions-tbody").innerHTML = rows.length ? rows.map(r => {
+      const rec = [r.sleep_hours != null ? r.sleep_hours + "h" : null, r.energy_level != null ? r.energy_level + "/5" : null].filter(Boolean).join(" · ") || "—";
+      const sc = Math.round(r.avg_score || 0);
+      const scCol = sc >= 85 ? "var(--accent)" : (sc >= 70 ? "var(--warn)" : "var(--err)");
+      return `<tr>
+        <td>#${r.session_id}</td>
+        <td>${String(r.recorded_at || "").slice(0, 16)}</td>
+        <td><b>${r.username}</b></td>
+        <td>${r.exercise_code}</td>
+        <td>${r.n_reps || 0}</td>
+        <td>${r.load_kg != null ? r.load_kg + " kg" : "—"}</td>
+        <td>${r.rpe != null ? r.rpe : "—"}</td>
+        <td>${rec}</td>
+        <td>${r.pain_area ? `<span style="color:var(--err)">${r.pain_area}</span>` : "—"}</td>
+        <td><b style="color:${scCol}">${sc}/100</b></td>
+        <td style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.notes || ""}">${r.notes || "—"}</td>
+        <td><button class="btn sec" style="padding:4px 9px;font-size:12px" onclick="inspectAdminSession(${r.session_id})">Xem</button></td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="12" style="color:var(--muted)">Không có buổi tập nào khớp bộ lọc.</td></tr>`;
+
+    if (ADMIN_SELECTED_ATHLETE) {
+      const dash = await api(`/api/athletes/${encodeURIComponent(ADMIN_SELECTED_ATHLETE)}/dashboard`);
+      const p = dash.profile || {};
+      const logs = (dash.daily_logs || []).slice(0, 5);
+      $("#adm-athlete-profile-card").classList.remove("hidden");
+      $("#adm-athlete-profile-body").innerHTML = `
+        <div><b>${p.full_name || p.username}</b> (@${p.username})</div>
+        <div style="color:var(--muted);margin:4px 0 8px">
+          Cao: <b>${p.height_cm ?? "—"} cm</b> · Nặng: <b>${p.weight_kg ?? "—"} kg</b> · Mỡ: <b>${p.body_fat_pct ?? "—"}%</b> · Mục tiêu: <b>${p.goal || "—"}</b>
+        </div>
+        <div><b>Nhật ký bước chân / cardio gần đây:</b></div>
+        ${logs.length ? logs.map(l => `<div style="padding:4px 0;border-bottom:1px solid var(--border)">
+          ${l.log_date}: ${(l.steps || 0).toLocaleString()} bước · Cardio ${l.cardio_minutes || 0}p · Watch ${l.watch_active_kcal ?? "—"} kcal · Ăn ${l.calories_in ?? "—"} kcal
+        </div>`).join("") : `<div style="color:var(--muted)">Chưa có nhật ký ngày.</div>`}`;
+    } else {
+      $("#adm-athlete-profile-card").classList.add("hidden");
+    }
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+window.inspectAdminSession = async (sid) => {
+  try {
+    const data = await api(`/api/sessions/${sid}`);
+    const s = data.session, rep = data.report, ss = rep.session_summary || {};
+    const advHtml = (rep.personalized_advice || []).map(a =>
+      `<div style="padding:8px 10px;border-radius:8px;margin-bottom:6px;border:1px solid var(--border);background:var(--bg)">
+        <b style="color:${a.level === "warn" ? "var(--err)" : (a.level === "good" ? "var(--accent)" : "var(--accent2)")}">${a.title}:</b> ${a.text}
+      </div>`
+    ).join("");
+    const rowsHtml = (rep.rows || []).map(([lbl, cells, st, concl]) =>
+      `<tr><td>${lbl}</td>${cells.map(c => `<td>${c}</td>`).join("")}<td>${st}: ${concl}</td></tr>`
+    ).join("");
+    const card = $("#adm-session-detail-card");
+    card.classList.remove("hidden");
+    card.innerHTML = `
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:8px">
+        <h3 style="margin:0">Chi tiết Buổi #${s.session_id} · ${s.username} · ${rep.exercise.name}</h3>
+        <div class="row" style="flex:0 0 auto;gap:6px">
+          <a class="btn sec" href="/api/sessions/${s.session_id}/report.html" style="text-decoration:none;padding:6px 10px">Tải HTML</a>
+          <button class="btn blue" onclick="jumpToLabelSession(${s.session_id})">Gán nhãn HLV ↗</button>
+        </div>
+      </div>
+      <div style="font-size:13px;margin-bottom:10px;color:var(--muted)">
+        Thời gian: <b>${s.recorded_at}</b> · Tạ: <b>${ss.load_kg ?? "—"} kg</b> (Vol ${ss.volume_kg ?? "—"} kg) ·
+        RPE: <b>${ss.rpe ?? "—"}</b> · Nghỉ: <b>${ss.rest_sec ?? "—"}s</b> ·
+        Ngủ: <b>${ss.sleep_hours ?? "—"}h</b> · Năng lượng: <b>${ss.energy_level ?? "—"}/5</b> ·
+        Đau/mỏi: <b style="color:var(--err)">${ss.pain_area || "Không"}</b>
+        ${ss.notes ? ` · Ghi chú: <i>"${ss.notes}"</i>` : ""}
+      </div>
+      <p style="font-size:13.5px"><b>Nhận xét tổng hợp:</b> ${rep.verdict}</p>
+      ${advHtml}
+      <div style="overflow-x:auto">
+        <table><thead><tr><th>Hạng mục</th>${data.reps.map((_, i) => `<th>Rep ${i + 1}</th>`).join("")}<th>Kết luận</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      </div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent2);font-size:12px">Xem JSON lưu trong CSDL (workout_context + session meta)</summary>
+        <pre style="font-size:11.5px;background:var(--bg);padding:8px;border-radius:8px;overflow:auto">${JSON.stringify({session_id: s.session_id, load_kg: s.load_kg, rpe: s.rpe, rest_sec: s.rest_sec, session_goal: s.session_goal, sleep_hours: s.sleep_hours, energy_level: s.energy_level, pain_area: s.pain_area, body_weight_kg: s.body_weight_kg, notes: s.notes, workout_context: s.workout_context}, null, 2)}</pre>
+      </details>`;
+    card.scrollIntoView({behavior: "smooth", block: "nearest"});
+  } catch (e) { toast(e.message, true); }
+};
+
+window.jumpToLabelSession = (sid) => {
+  $$("nav button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === "labeling"));
+  ["users", "athletes", "models", "labeling", "exercises", "tools"].forEach(id => $("#tab-" + id).classList.toggle("hidden", id !== "labeling"));
+  loadLabelQueue(); loadAdminSessions(); openLabelSession(sid);
+};
+
+let ADM_USERS_CACHE = {summary: {}, users: []};
+
+window.loadAdminUsers = async () => {
+  try {
+    const data = await api("/api/admin/users");
+    ADM_USERS_CACHE = data;
+    const sum = data.summary || {};
+    $("#pending-badge").textContent = `${sum.pending_count || 0} chờ`;
+    $("#users-summary-kpis").innerHTML = [
+      ["Tổng đăng ký", sum.total_registered || 0, "var(--accent2)"],
+      ["Chờ Admin duyệt", sum.pending_count || 0, "var(--warn)"],
+      ["Đã phê duyệt", sum.approved_count || 0, "var(--accent)"],
+      ["Đang Online", sum.online_count || 0, "#38bdf8"],
+      ["Tổng buổi tập", sum.total_sessions_all || 0, "var(--text)"],
+      ["Calo Watch tích lũy", `${Math.round(sum.total_watch_kcal_all || 0).toLocaleString()} kcal`, "#f472b6"],
+    ].map(([lbl, val, col]) => `
+      <div class="card" style="margin:0;padding:12px 14px">
+        <div style="font-size:11.5px;color:var(--muted)">${lbl}</div>
+        <b style="font-size:21px;color:${col}">${val}</b>
+      </div>`).join("");
+    renderAdminUsersTable();
+  } catch (e) { toast(e.message, true); }
+};
+
+function renderAdminUsersTable() {
+  const stFilter = $("#usr-filter-status").value;
+  const q = ($("#usr-search").value || "").trim().toLowerCase();
+  let rows = ADM_USERS_CACHE.users || [];
+  if (stFilter) rows = rows.filter(u => u.status === stFilter);
+  if (q) rows = rows.filter(u =>
+    u.username.includes(q) || (u.email || "").toLowerCase().includes(q) || (u.full_name || "").toLowerCase().includes(q)
+  );
+  const badge = (s) => {
+    if (s === "pending") return `<span class="pill" style="color:var(--warn);border-color:var(--warn)">Chờ duyệt</span>`;
+    if (s === "approved") return `<span class="pill" style="color:var(--accent);border-color:var(--accent)">Đã duyệt</span>`;
+    if (s === "suspended") return `<span class="pill" style="color:var(--err);border-color:var(--err)">Đã khóa</span>`;
+    return `<span class="pill" style="color:var(--muted)">Từ chối</span>`;
+  };
+  $("#adm-users-tbody").innerHTML = rows.length ? rows.map(u => {
+    const acts = [];
+    if (u.status === "pending") {
+      acts.push(`<button class="btn" style="padding:4px 8px;font-size:12px" onclick="userAction(${u.user_id}, 'approve')">Duyệt</button>`);
+      acts.push(`<button class="btn danger" style="padding:4px 8px;font-size:12px" onclick="userAction(${u.user_id}, 'reject')">Từ chối</button>`);
+    } else if (u.status === "approved") {
+      acts.push(`<button class="btn sec" style="padding:4px 8px;font-size:12px" onclick="userAction(${u.user_id}, 'suspend')">Khóa</button>`);
+    } else {
+      acts.push(`<button class="btn" style="padding:4px 8px;font-size:12px" onclick="userAction(${u.user_id}, 'activate')">Mở duyệt</button>`);
+    }
+    if (u.is_online) {
+      acts.push(`<button class="btn sec" style="padding:4px 8px;font-size:12px" onclick="userAction(${u.user_id}, 'release_session')">Đá phiên</button>`);
+    }
+    acts.push(`<button class="btn blue" style="padding:4px 8px;font-size:12px" onclick="inspectAdminUser(${u.user_id})">Chi tiết</button>`);
+    return `<tr>
+      <td>#${u.user_id}</td>
+      <td><b>${u.full_name || u.username}</b><br><small style="color:var(--muted)">@${u.username}</small></td>
+      <td>${u.email}${u.reset_code_plain ? `<br><small style="color:var(--warn)">OTP Reset: <b>${u.reset_code_plain}</b></small>` : ""}</td>
+      <td>${badge(u.status)}</td>
+      <td>${u.is_online ? `<span style="color:var(--accent)">● Đang dùng</span>` : `<span style="color:var(--muted)">Ngoại tuyến</span>`}<br><small style="color:var(--muted)">Login: ${u.login_count} lần</small></td>
+      <td><b>${u.total_sessions}</b> buổi · ${u.total_reps} rep<br><small style="color:var(--muted)">Vol ${(u.total_volume_kg || 0).toLocaleString()} kg</small></td>
+      <td><b>${u.avg_score != null ? u.avg_score + "/100" : "—"}</b></td>
+      <td>${(u.total_steps || 0).toLocaleString()} bước · ${u.total_cardio_min || 0}p<br><small style="color:var(--muted)">Watch ${Math.round(u.total_watch_kcal || 0)} kcal · Ăn gần nhất: ${u.latest_calories_in ?? "—"}</small></td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">${acts.join("")}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="9" style="color:var(--muted)">Chưa có tài khoản nào khớp bộ lọc.</td></tr>`;
+}
+
+$("#usr-filter-status").onchange = renderAdminUsersTable;
+$("#usr-search").oninput = renderAdminUsersTable;
+
+window.userAction = async (uid, action) => {
+  try {
+    await api(`/api/admin/users/${uid}/status`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({action, admin_name: "admin"}),
+    });
+    toast(`Đã thực hiện '${action}' cho tài khoản #${uid}!`);
+    await loadAdminUsers();
+  } catch (e) { toast(e.message, true); }
+};
+
+window.inspectAdminUser = async (uid) => {
+  try {
+    const d = await api(`/api/admin/users/${uid}`);
+    const u = d.user, p = d.profile || {}, en = d.energy || {};
+    const card = $("#adm-user-detail-card");
+    card.classList.remove("hidden");
+    const sessRows = (d.sessions || []).slice(0, 12).map(s => `
+      <tr>
+        <td>#${s.session_id}</td><td>${String(s.recorded_at).slice(0, 16)}</td><td>${s.exercise_code}</td>
+        <td>${s.n_reps}</td><td>${s.load_kg != null ? s.load_kg + " kg" : "—"}</td>
+        <td>${s.rpe ?? "—"}</td><td><b>${Math.round(s.avg_score || 0)}/100</b></td>
+        <td>${s.pain_area || "—"}</td><td>${s.notes || "—"}</td>
+      </tr>`).join("") || `<tr><td colspan="9" style="color:var(--muted)">Chưa có buổi tập nào.</td></tr>`;
+    const logRows = (d.daily_logs || []).slice(0, 10).map(l => `
+      <tr>
+        <td>${l.log_date}</td><td>${(l.steps || 0).toLocaleString()}</td>
+        <td>${l.cardio_minutes || 0}p (${l.cardio_type || "-"})</td>
+        <td>${l.watch_active_kcal ?? "—"} kcal</td><td>${l.calories_in ?? "—"} kcal</td>
+        <td>${l.weight_kg ?? "—"} kg</td>
+      </tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted)">Chưa có nhật ký bước/calo.</td></tr>`;
+
+    card.innerHTML = `
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:8px">
+        <h3 style="margin:0">Hồ sơ CSDL &amp; Tiến trình: ${u.full_name || u.username} (@${u.username})</h3>
+        <span class="pill">${u.email} · Trạng thái: ${u.status}</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px">
+        Đăng ký: <b>${u.created_at || "—"}</b> · Duyệt bởi: <b>${u.approved_by || "Chưa duyệt"}</b> (${u.approved_at || "—"}) ·
+        Đăng nhập cuối: <b>${u.last_login_at || "Chưa"}</b> (${u.login_count} lần)
+        ${d.reset_code_plain ? ` · <b style="color:var(--warn)">Mã OTP Reset hiện tại: ${d.reset_code_plain} (hết hạn ${d.reset_expires_at})</b>` : ""}
+      </div>
+      <div style="font-size:13px;margin-bottom:12px">
+        Cơ thể: Cao <b>${p.height_cm ?? "—"} cm</b> · Nặng <b>${p.weight_kg ?? "—"} kg</b> · Mục tiêu: <b>${p.goal || "—"}</b> ·
+        TDEE ước tính hôm nay: <b>${en.total_tdee_kcal ?? "—"} kcal</b> (Khuyến nghị: <b>${en.recommended_calories ?? "—"} kcal</b>)
+      </div>
+      <h4 style="margin:10px 0 6px">Lịch sử buổi tập (${(d.sessions || []).length} buổi)</h4>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>#</th><th>Ngày giờ</th><th>Bài tập</th><th>Reps</th><th>Tạ</th><th>RPE</th><th>Điểm</th><th>Đau/Mỏi</th><th>Ghi chú</th></tr></thead>
+        <tbody>${sessRows}</tbody>
+      </table></div>
+      <h4 style="margin:14px 0 6px">Nhật ký Bước chân, Cardio &amp; Calo (${(d.daily_logs || []).length} ngày)</h4>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Ngày</th><th>Bước</th><th>Cardio</th><th>Watch Active</th><th>Calo ăn</th><th>Cân nặng</th></tr></thead>
+        <tbody>${logRows}</tbody>
+      </table></div>`;
+    card.scrollIntoView({behavior: "smooth", block: "nearest"});
+  } catch (e) { toast(e.message, true); }
+};
+
+$("#adm-filter-ex").onchange = loadAdminOverview;
+$("#adm-search").oninput = loadAdminOverview;
+$("#btn-export-csv").onclick = async () => {
+  try {
+    const qs = new URLSearchParams();
+    if (ADMIN_SELECTED_ATHLETE) qs.set("athlete", ADMIN_SELECTED_ATHLETE);
+    if ($("#adm-filter-ex").value) qs.set("exercise", $("#adm-filter-ex").value);
+    const headers = {};
+    const tok = $("#admin-token").value.trim();
+    if (tok) headers["X-Admin-Token"] = tok;
+    const res = await fetch(`/api/admin/sessions.csv?${qs}`, {headers});
+    if (!res.ok) throw new Error("Không xuất được CSV (kiểm tra Admin Token)");
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "gympt_sessions.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) { toast(e.message, true); }
+};
+
+(async function init() {
+  $("#btn-gen-template").click();
+  try {
+    const h = await api("/api/health");
+    if (h.admin_protected && !$("#admin-token").value.trim()) {
+      $("#admin-mode-pill").textContent = "Chờ nhập Token";
+      $("#admin-gate").classList.remove("hidden");
+      return;
+    }
+    await verifyAndEnterAdmin($("#admin-token").value, false);
+  } catch {
+    $("#admin-gate").classList.remove("hidden");
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gym PT AI — Performance &amp; Coaching Studio</title>
+  <style>
+    :root {
+      --bg: #080b11;
+      --panel: #111622;
+      --panel2: #182030;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --lime: #a3e635;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(34, 211, 238, 0.09), transparent),
+                  radial-gradient(900px 500px at 10% -20%, rgba(163, 230, 53, 0.07), transparent),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 12px 24px; background: rgba(17, 22, 34, 0.85); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+    }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--lime), var(--cyan));
+      display: grid; place-items: center; color: #052e16; font-weight: 900; font-size: 14px;
+    }
+    .pill {
+      font-size: 11px; padding: 3px 10px; border-radius: 999px; background: var(--panel2);
+      border: 1px solid var(--border); color: var(--cyan); font-weight: 600;
+    }
+    .athlete-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .athlete-bar select, .athlete-bar input {
+      width: auto; min-width: 140px; padding: 6px 10px; border-radius: 9px;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); font-size: 13px;
+    }
+    nav {
+      display: flex; gap: 8px; padding: 10px 24px; background: rgba(17, 22, 34, 0.65);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center;
+    }
+    nav button[data-tab] {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 15px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13.5px; transition: all .15s;
+    }
+    nav button[data-tab]:hover { color: var(--text); }
+    nav button[data-tab].active {
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border-color: rgba(255,255,255,0.14); color: var(--text);
+    }
+    main { max-width: 1380px; margin: 20px auto; padding: 0 18px 48px; }
+    .grid-2 { display: grid; grid-template-columns: 365px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.005)), var(--panel);
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .card h2, .card h3 { margin: 0 0 12px; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+    label { display: block; font-size: 11.5px; color: var(--muted); margin: 8px 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 11px; font-size: 13px;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--cyan); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    .chk { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 13px; cursor: pointer; text-transform: none; letter-spacing: 0; color: var(--text); }
+    .chk input { width: auto; }
+    button.btn {
+      background: linear-gradient(135deg, var(--lime), #65a30d); color: #052e16; border: none; border-radius: 10px;
+      padding: 9px 15px; font-weight: 800; cursor: pointer; font-size: 13px; transition: transform .1s, opacity .15s;
+    }
+    button.btn:hover { opacity: 0.94; }
+    button.btn:active { transform: scale(0.98); }
+    button.btn.sec { background: var(--panel2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    button.btn.blue { background: linear-gradient(135deg, var(--cyan), #0284c7); color: #082f49; }
+    button.btn.danger { background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; }
+    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .list-item {
+      padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px;
+      cursor: pointer; background: rgba(8, 11, 17, 0.65); transition: border-color .15s, background .15s;
+    }
+    .list-item:hover, .list-item.active { border-color: var(--cyan); background: rgba(34, 211, 238, 0.06); }
+    .list-item .top { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+    .list-item .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .scores { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0 16px; }
+    .score-ring-svg { position: relative; width: 76px; height: 76px; display: grid; place-items: center; }
+    .score-ring-svg svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .score-ring-svg .val { text-align: center; z-index: 1; }
+    .score-ring-svg .val b { font-size: 19px; display: block; line-height: 1; }
+    .score-ring-svg .val small { font-size: 10px; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi {
+      background: rgba(8, 11, 17, 0.72); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px;
+    }
+    .kpi b { font-size: 18px; display: block; color: #fff; }
+    .kpi span { font-size: 11.5px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+    .ok { background: var(--lime); } .borderline { background: var(--amber); }
+    .error { background: var(--rose); } .variant { background: var(--violet); } .note { background: var(--muted); }
+    .charts { display: grid; grid-template-columns: 320px 1fr; gap: 14px; margin-top: 14px; }
+    @media (max-width: 900px) { .charts { grid-template-columns: 1fr; } }
+    canvas { width: 100%; height: 250px; background: rgba(8, 11, 17, 0.8); border: 1px solid var(--border); border-radius: 12px; display: block; }
+    .warn-box {
+      background: rgba(245, 158, 11, 0.11); border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px; padding: 10px 13px; font-size: 12.5px; color: #fde68a; margin: 10px 0;
+    }
+    .pro-box {
+      background: rgba(34, 211, 238, 0.06); border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px; padding: 12px 14px; margin-top: 14px;
+    }
+    .rings-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .ring-card {
+      background: rgba(8, 11, 17, 0.7); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; align-items: center; gap: 14px;
+    }
+    .ring-card svg { flex: 0 0 auto; transform: rotate(-90deg); }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; background: var(--panel2); border: 1px solid var(--cyan);
+      padding: 10px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 60; max-width: 420px;
+    }
+    .hidden { display: none !important; }
+
+    /* Live Camera Studio */
+    .cam-card {
+      background: linear-gradient(180deg, #131b2b 0%, #0b0f18 100%);
+      border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 16px; padding: 16px; margin-bottom: 16px;
+    }
+    .cam-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #04060a;
+      border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .cam-stage video, .cam-stage canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      border: none; border-radius: 0; background: transparent;
+    }
+    .cam-stage.mirror video { transform: scaleX(-1); }
+    .cam-hud-top, .cam-hud-bottom {
+      position: absolute; left: 12px; right: 12px; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; pointer-events: none;
+    }
+    .cam-hud-top { top: 10px; } .cam-hud-bottom { bottom: 10px; }
+    .glass-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(8, 11, 17, 0.65); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14); font-size: 12px; color: #f1f5f9; font-weight: 600;
+    }
+    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
+    .rec-dot.live { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+    .rec-dot.rec { background: var(--rose); box-shadow: 0 0 10px var(--rose); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .angle-chip {
+      padding: 4px 10px; border-radius: 8px; background: rgba(8, 11, 17, 0.68);
+      backdrop-filter: blur(8px); border: 1px solid rgba(34, 211, 238, 0.28);
+      font-size: 12px; color: #bae6fd;
+    }
+    .cam-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .prog-wrap { width: 100%; height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--lime)); transition: width .2s; }
+    .chat-box { height: 430px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; white-space: pre-wrap; }
+    .msg.user { align-self: flex-end; background: rgba(34, 211, 238, 0.16); color: #e0f2fe; border: 1px solid rgba(34, 211, 238, 0.35); }
+    .msg.ai { align-self: flex-start; background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      font-size: 11.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer; user-select: none;
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border); transition: all .15s;
+    }
+    .chip.on { background: rgba(251, 113, 133, 0.18); border-color: var(--rose); color: #fecdd3; font-weight: 600; }
+    .chip.ok-chip.on { background: rgba(163, 230, 53, 0.16); border-color: var(--lime); color: #ecfccb; }
+    .ctx-bar {
+      display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; padding: 10px 12px;
+      background: rgba(8, 11, 17, 0.65); border: 1px solid var(--border); border-radius: 12px; font-size: 12.5px;
+    }
+    .ctx-tag { padding: 3px 9px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border); color: var(--text); }
+    .ctx-tag.warn { border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; background: rgba(251, 113, 133, 0.12); }
+    .advice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 12px 0; }
+    .advice-card {
+      padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border); background: rgba(8, 11, 17, 0.72); font-size: 13px;
+    }
+    .advice-card.warn { border-color: rgba(251, 113, 133, 0.45); background: rgba(251, 113, 133, 0.08); }
+    .advice-card.good { border-color: rgba(163, 230, 53, 0.4); background: rgba(163, 230, 53, 0.07); }
+    .advice-card.tip { border-color: rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.06); }
+    .advice-card b { display: block; margin-bottom: 3px; font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 18px;
+      background: radial-gradient(900px 500px at 75% 10%, rgba(34, 211, 238, 0.14), transparent),
+                  radial-gradient(800px 500px at 20% 90%, rgba(163, 230, 53, 0.10), transparent),
+                  rgba(6, 9, 15, 0.96);
+      backdrop-filter: blur(18px); overflow-y: auto;
+    }
+    .auth-card {
+      width: 100%; max-width: 470px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01)), var(--panel);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0; background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+    .auth-tab {
+      background: transparent; border: none; color: var(--muted); padding: 8px 6px; border-radius: 9px;
+      font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--panel2); color: #fff; border: 1px solid rgba(34, 211, 238, 0.3); }
+    .auth-msg { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; }
+    .auth-msg.err { background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.4); color: #fecdd3; }
+    .auth-msg.ok { background: rgba(163, 230, 53, 0.12); border: 1px solid rgba(163, 230, 53, 0.4); color: #ecfccb; }
+
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      header, nav, .no-print, #tab-sessions > div:first-child, #cam-studio-wrap { display: none !important; }
+      .grid-2 { display: block !important; }
+      .card { border: 1px solid #ccc !important; background: #fff !important; color: #111 !important; box-shadow: none !important; break-inside: avoid; }
+      .kpi { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #111 !important; }
+      .kpi b { color: #111 !important; }
+      th, td { border-color: #ddd !important; color: #111 !important; }
+      canvas { border-color: #ccc !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+<!-- AUTH GATE: BẮT BUỘC ĐĂNG NHẬP / ĐĂNG KÝ QUA EMAIL / RESET MẬT KHẨU -->
+<div id="auth-gate" class="auth-overlay">
+  <div class="auth-card">
+    <div class="brand" style="justify-content:center;font-size:21px">
+      <span class="brand-mark">PT</span>
+      <span>Gym PT AI Studio</span>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:12.5px;margin:6px 0 0">
+      Hệ thống Huấn luyện &amp; Theo dõi Sức khỏe Cá nhân (1 người / 1 tài khoản)
+    </p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-auth="login">Đăng nhập</button>
+      <button type="button" class="auth-tab" data-auth="register">Đăng ký Email</button>
+      <button type="button" class="auth-tab" data-auth="reset">Quên mật khẩu</button>
+    </div>
+
+    <!-- FORM 1: ĐĂNG NHẬP -->
+    <form id="form-login">
+      <label>Tên đăng nhập hoặc Email</label>
+      <input id="login-id" required autocomplete="username" placeholder="vd: nguyen hoặc email@domain.com">
+      <label>Mật khẩu</label>
+      <input id="login-pw" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu">
+      <button class="btn" type="submit" style="width:100%;margin-top:14px;padding:11px">Đăng nhập vào Studio</button>
+      <div style="text-align:right;margin-top:8px">
+        <a href="#" onclick="switchAuthTab('reset');return false" style="color:var(--cyan);font-size:12px;text-decoration:none">Quên mật khẩu? Đặt lại qua Email →</a>
+      </div>
+    </form>
+
+    <!-- FORM 2: ĐĂNG KÝ QUA EMAIL (CHỜ ADMIN DUYỆT) -->
+    <form id="form-register" class="hidden">
+      <div class="row">
+        <div><label>Tên đăng nhập</label><input id="reg-username" required placeholder="vd: minh_fit"></div>
+        <div><label>Họ và tên</label><input id="reg-fullname" required placeholder="Nguyễn Văn Minh"></div>
+      </div>
+      <label>Email xác thực &amp; nhận thông báo</label>
+      <input id="reg-email" type="email" required placeholder="minh@gmail.com">
+      <div class="row">
+        <div><label>Mật khẩu (≥6 ký tự)</label><input id="reg-pw" type="password" required minlength="6"></div>
+        <div><label>Nhập lại mật khẩu</label><input id="reg-pw2" type="password" required minlength="6"></div>
+      </div>
+      <div class="row">
+        <div><label>Cao (cm)</label><input id="reg-height" type="number" step="0.5" value="172"></div>
+        <div><label>Nặng (kg)</label><input id="reg-weight" type="number" step="0.1" value="68"></div>
+        <div><label>Tuổi</label><input id="reg-age" type="number" value="25"></div>
+      </div>
+      <div class="row">
+        <div><label>Giới tính</label><select id="reg-sex"><option value="M">Nam</option><option value="F">Nữ</option></select></div>
+        <div>
+          <label>Mục tiêu</label>
+          <select id="reg-goal">
+            <option value="cut">Giảm mỡ</option>
+            <option value="maintain">Giữ cân &amp; khỏe</option>
+            <option value="bulk">Tăng cơ</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn blue" type="submit" style="width:100%;margin-top:14px;padding:11px">Đăng ký (Chờ Admin phê duyệt)</button>
+    </form>
+
+    <!-- FORM 3: RESET PASSWORD -->
+    <div id="form-reset" class="hidden">
+      <label>Email đã đăng ký</label>
+      <div class="row">
+        <input id="fp-email" type="email" placeholder="Nhập email tài khoản của bạn">
+        <button type="button" class="btn blue" id="btn-send-otp" style="flex:0 0 auto">Gửi OTP</button>
+      </div>
+      <hr style="border-color:var(--border);margin:14px 0">
+      <label>Mã OTP xác nhận (6 chữ số)</label>
+      <input id="rp-code" placeholder="Nhập mã OTP từ Email (hoặc Admin cấp)">
+      <label>Mật khẩu mới (≥6 ký tự)</label>
+      <input id="rp-pw" type="password" minlength="6" placeholder="Nhập mật khẩu mới">
+      <button type="button" class="btn" id="btn-confirm-reset" style="width:100%;margin-top:12px">Đổi Mật Khẩu Ngay</button>
+    </div>
+
+    <div id="auth-feedback" class="hidden"></div>
+  </div>
+</div>
+
+<div id="app-shell" class="hidden">
+<header>
+  <div class="brand">
+    <span class="brand-mark">PT</span>
+    <span>Gym PT AI</span>
+    <span class="pill" id="backend-pill">...</span>
+  </div>
+  <div class="athlete-bar">
+    <span class="pill" id="auth-user-pill" style="color:var(--lime);border-color:rgba(163,230,53,0.35)">...</span>
+    <button class="btn sec" id="btn-logout" style="padding:6px 12px;font-size:12.5px">Đăng xuất</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="sessions">Tập luyện &amp; Báo cáo</button>
+  <button data-tab="history">Lịch sử &amp; Tiến độ</button>
+  <button data-tab="nutrition">Cardio &amp; Calo</button>
+  <button data-tab="chat">Chat AI PT</button>
+  <button class="btn blue" id="btn-toggle-cam-studio" style="margin-left:auto;padding:7px 14px;font-size:13px">Quay Camera Trực Tiếp</button>
+</nav>
+
+<main>
+  <!-- TAB 1: SESSIONS & ANALYZE -->
+  <section id="tab-sessions" class="grid-2">
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h3 style="margin:0">Check-in Thông tin Buổi tập</h3>
+          <span class="pill" id="rpe-badge">RPE 7.5</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px">Áp dụng chung khi Quay trực tiếp &amp; Tải video lên — PT AI sẽ dựa vào từng chỉ số để tư vấn.</p>
+        <div class="row">
+          <div><label>Mức tạ (kg)</label><input id="chk-load" type="number" step="0.5" min="0" placeholder="vd: 60"></div>
+          <div><label>Nghỉ giữa hiệp (s)</label><input id="chk-rest" type="number" step="15" min="0" value="120"></div>
+        </div>
+        <label>Cảm nhận độ nặng RPE (1–10): <span id="rpe-desc" style="color:var(--cyan);text-transform:none">Nặng vừa, còn ~2-3 rep</span></label>
+        <input id="chk-rpe" type="range" min="1" max="10" step="0.5" value="7.5" style="padding:2px 0">
+        <div class="row">
+          <div>
+            <label>Mục tiêu buổi tập</label>
+            <select id="chk-goal">
+              <option value="hypertrophy">Tăng cơ (Hypertrophy)</option>
+              <option value="strength">Sức mạnh (Strength)</option>
+              <option value="technique">Chỉnh form (Technique)</option>
+              <option value="power">Bùng nổ tốc độ (Power)</option>
+              <option value="endurance">Sức bền (Endurance)</option>
+            </select>
+          </div>
+          <div><label>Cân nặng hôm nay (kg)</label><input id="chk-bw" type="number" step="0.1" placeholder="vd: 72.5"></div>
+        </div>
+        <div class="row">
+          <div><label>Giấc ngủ (giờ)</label><input id="chk-sleep" type="number" step="0.5" min="0" max="24" value="7.5"></div>
+          <div>
+            <label>Năng lượng (1–5)</label>
+            <select id="chk-energy">
+              <option value="5">5 · Rất sung sức</option>
+              <option value="4" selected>4 · Tốt</option>
+              <option value="3">3 · Bình thường</option>
+              <option value="2">2 · Hơi mệt</option>
+              <option value="1">1 · Kiệt sức</option>
+            </select>
+          </div>
+        </div>
+        <label>Vùng đau / căng mỏi (nếu có)</label>
+        <div class="chip-row" id="pain-chips">
+          <span class="chip ok-chip on" data-pain="">Không đau</span>
+          <span class="chip" data-pain="Lưng dưới">Lưng dưới</span>
+          <span class="chip" data-pain="Vai">Vai</span>
+          <span class="chip" data-pain="Đầu gối">Đầu gối</span>
+          <span class="chip" data-pain="Khuỷu tay">Khuỷu tay</span>
+          <span class="chip" data-pain="Cổ tay">Cổ tay</span>
+        </div>
+        <input id="chk-pain" placeholder="Hoặc nhập vùng căng mỏi cụ thể..." style="margin-top:6px">
+        <label>Ghi chú buổi tập</label>
+        <input id="chk-notes" placeholder="vd: Set cuối hơi hụt hơi, thử rộng chân hơn...">
+      </div>
+
+      <div class="card">
+        <h3>Phân tích Video Tập luyện</h3>
+        <form id="analyze-form">
+          <div class="row">
+            <div><label>Chiều cao (cm)</label><input name="height" id="ana-height" type="number" value="175" step="0.5"></div>
+            <div><label>Đĩa tạ (mm)</label><input name="plate_mm" type="number" value="450"></div>
+          </div>
+          <label>Bài tập</label>
+          <select name="exercise" id="analyze-exercise"></select>
+          <label>Chọn file video (.mp4, .mov, .webm...)</label>
+          <input name="file" type="file" accept="video/*" required>
+          <label class="chk"><input type="checkbox" name="use_3d" checked> Đo góc 3D (chống méo góc quay chéo)</label>
+          <label class="chk"><input type="checkbox" name="track_barbell" checked> Theo dõi đĩa tạ + lọc Kalman</label>
+          <label class="chk"><input type="checkbox" name="use_mask" checked> Mặt nạ đo độ ưỡn lưng dưới</label>
+          <button class="btn" type="submit" style="width:100%;margin-top:8px">Phân tích Video</button>
+          <div id="upload-prog-box" class="hidden">
+            <div class="prog-wrap"><div class="prog-bar" id="upload-prog-bar"></div></div>
+            <div id="upload-prog-txt" style="font-size:12px;color:var(--muted);margin-top:4px">Đang xử lý...</div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <h3 style="margin:0">Lịch sử Buổi tập</h3>
+          <button class="btn sec" id="btn-refresh-sessions" style="flex:0 0 auto;padding:5px 10px">Làm mới</button>
+        </div>
+        <select id="filter-exercise" style="margin-bottom:10px"><option value="">Tất cả bài tập</option></select>
+        <div id="session-list"></div>
+      </div>
+    </div>
+
+    <div>
+      <!-- LIVE CAMERA STUDIO -->
+      <div id="cam-studio-wrap" class="cam-card hidden">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:wrap">
+          <h3 style="margin:0">Studio Camera Trực Tiếp (Khung xương 3D &amp; Bàn tay 21 khớp)</h3>
+          <button class="btn sec" id="btn-close-cam" style="flex:0 0 auto;padding:5px 10px">Đóng Studio</button>
+        </div>
+        <div class="cam-stage" id="cam-stage">
+          <video id="cam-video" autoplay playsinline muted></video>
+          <canvas id="cam-overlay"></canvas>
+          <div class="cam-hud-top">
+            <div class="glass-pill">
+              <span class="rec-dot" id="cam-dot"></span>
+              <span id="cam-status-txt">Camera chưa bật</span>
+              <span id="cam-timer">00:00.0</span>
+            </div>
+            <div class="glass-pill" id="cam-track-pill">Pose: — · Bar: —</div>
+          </div>
+          <div class="cam-hud-bottom">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="angle-chip" id="ang-knee">Gối: —</span>
+              <span class="angle-chip" id="ang-hip">Hông: —</span>
+              <span class="angle-chip" id="ang-elbow">Khuỷu: —</span>
+            </div>
+            <div class="glass-pill" style="font-weight:500;color:#cbd5e1">Đặt cam ngang hoặc chéo 35-45°, thấy toàn thân</div>
+          </div>
+        </div>
+        <div class="cam-controls">
+          <select id="cam-device" style="max-width:200px"></select>
+          <input id="cam-height" type="number" value="175" placeholder="Cao cm" style="max-width:85px">
+          <select id="cam-exercise" style="max-width:210px"></select>
+          <label class="chk" style="margin:0;flex:0 0 auto"><input type="checkbox" id="cam-mirror"> Lật gương</label>
+          <button class="btn blue" id="btn-cam-open" style="flex:0 0 auto">Bật Camera</button>
+          <button class="btn" id="btn-cam-rec" style="flex:0 0 auto" disabled>Bắt đầu Quay</button>
+          <button class="btn danger hidden" id="btn-cam-stop" style="flex:0 0 auto">Dừng &amp; Chấm điểm</button>
+        </div>
+      </div>
+
+      <div id="session-detail">
+        <div class="card">
+          <h2>Sẵn sàng phân tích kỹ thuật</h2>
+          <p style="color:var(--muted);font-size:14px">
+            Nhấn <b>Quay Camera Trực Tiếp</b> hoặc chọn file video ở cột bên trái để bắt đầu.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CARDIO, STEPS & CALORIE DEFICIT -->
+  <section id="tab-nutrition" class="hidden grid-2">
+    <div>
+      <div class="card">
+        <h3>Chỉ số Cơ thể &amp; Mục tiêu</h3>
+        <div class="row">
+          <div><label>Cân nặng (kg)</label><input id="prof-weight" type="number" value="72" step="0.1"></div>
+          <div><label>Chiều cao (cm)</label><input id="prof-height" type="number" value="175" step="0.5"></div>
+        </div>
+        <div class="row">
+          <div><label>% Mỡ cơ thể (tùy chọn)</label><input id="prof-bf" type="number" step="0.5" placeholder="vd: 16 (Katch-McArdle)"></div>
+          <div><label>Tuổi</label><input id="prof-age" type="number" value="25"></div>
+        </div>
+        <div class="row">
+          <div><label>Giới tính</label><select id="prof-sex"><option value="M">Nam</option><option value="F">Nữ</option></select></div>
+          <div><label>Mục tiêu</label>
+            <select id="prof-goal">
+              <option value="cut">Giảm mỡ (Thâm hụt)</option>
+              <option value="maintain">Giữ cân</option>
+              <option value="bulk">Tăng cơ (Thặng dư)</option>
+            </select>
+          </div>
+        </div>
+        <label>Mức thâm hụt mục tiêu (kcal/ngày)</label>
+        <input id="prof-deficit" type="number" value="400">
+        <button class="btn sec" id="btn-save-prof" style="width:100%;margin-top:10px">Lưu Hồ sơ Cơ thể</button>
+      </div>
+
+      <div class="card">
+        <h3>Nhật ký Bước chân, Cardio &amp; Apple Watch</h3>
+        <label>Ngày</label><input id="log-date" type="date">
+        <div class="row">
+          <div><label>Số bước chân</label><input id="log-steps" type="number" value="8000" min="0"></div>
+          <div><label>Cân nặng sáng (kg)</label><input id="log-weight" type="number" step="0.1" placeholder="Ghi đều ≥5 ngày để hiệu chuẩn"></div>
+        </div>
+        <div class="row">
+          <div><label>Loại Cardio</label><select id="log-cardio-type"></select></div>
+          <div><label>Số phút Cardio</label><input id="log-cardio-min" type="number" value="25" min="0"></div>
+        </div>
+        <div class="row">
+          <div><label>Apple Watch Active (kcal)</label><input id="log-watch-kcal" type="number" placeholder="Tùy chọn"></div>
+          <div><label>Nhịp tim TB (bpm)</label><input id="log-avg-hr" type="number" placeholder="Tùy chọn"></div>
+        </div>
+        <label>Tổng Calo ăn vào trong ngày (kcal)</label>
+        <input id="log-cal-in" type="number" value="1950" placeholder="Để trống nếu chỉ tính TDEE">
+        <button class="btn" id="btn-save-log" style="width:100%;margin-top:10px">Tính TDEE &amp; Lưu Nhật ký</button>
+      </div>
+
+      <div class="card">
+        <h3>Đồng bộ iPhone + Apple Watch (Apple Health)</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 8px">
+          Hợp nhất bước chân + cardio iPhone &amp; Active kcal / nhịp tim Apple Watch (tự động chống đếm trùng).
+        </p>
+        <label>Nhập từ Apple Health (export.zip / export.xml)</label>
+        <div class="row">
+          <input type="file" id="ah-file" accept=".zip,.xml" style="padding:5px">
+          <button class="btn blue" id="btn-ah-import" style="flex:0 0 auto">Nhập 30 ngày</button>
+        </div>
+        <details style="margin-top:10px;font-size:12px;color:var(--muted)">
+          <summary style="cursor:pointer;color:var(--cyan);font-weight:600">Tự động hóa bằng iPhone Shortcuts (không cần cắm dây)</summary>
+          <p style="margin:6px 0">Tạo Shortcut gửi <code>POST</code> JSON tới:</p>
+          <code id="shortcut-url" style="display:block;background:var(--bg);padding:6px;border-radius:6px;word-break:break-all;color:var(--text)"></code>
+          <pre style="background:var(--bg);padding:6px;border-radius:6px;overflow:auto;color:#bae6fd;margin:6px 0 0">{"steps": 9200, "cardio_minutes": 30, "cardio_type": "jog", "watch_active_kcal": 540, "avg_hr": 135}</pre>
+        </details>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:10px">
+          <h2 style="margin:0">Tổng quan Năng lượng &amp; Thâm hụt Calo</h2>
+          <span class="pill" id="bmr-formula-pill">...</span>
+        </div>
+        <div class="rings-hero" id="energy-rings"></div>
+        <div id="energy-kpis" class="kpi-grid"></div>
+        <div id="energy-macros" style="margin-top:10px;font-size:14px"></div>
+        <div id="energy-tips" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>Lịch sử 14 ngày gần đây</h3>
+        <table>
+          <thead><tr><th>Ngày</th><th>Bước chân</th><th>Cardio</th><th>Watch Active</th><th>Calo nạp</th><th>Cân nặng</th></tr></thead>
+          <tbody id="daily-logs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: AI PT CHAT -->
+  <section id="tab-chat" class="hidden">
+    <div class="card" style="max-width:960px;margin:0 auto">
+      <div class="row" style="flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0;flex:1">AI Personal Trainer (Đồng bộ Form Tập &amp; Dinh dưỡng)</h2>
+        <span class="pill" id="chat-provider-pill">Sẵn sàng</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn sec" style="font-size:12px;padding:5px 10px" onclick="askQuick('Tính giúp tôi TDEE, thâm hụt calo hôm nay và gợi ý macros cụ thể.')">Tính TDEE &amp; thâm hụt hôm nay</button>
+        <button class="btn sec" style="font-size:12px;padding:5px 10px" onclick="askQuick('Đánh giá kỹ thuật buổi tập gần nhất của tôi, lỗi cần sửa và buổi sau nên tập gì?')">Đánh giá form buổi gần nhất</button>
+        <button class="btn sec" style="font-size:12px;padding:5px 10px" onclick="askQuick('Nếu hôm nay tôi muốn đạt đúng mục tiêu giảm mỡ thì cần đi bộ thêm bao nhiêu bước hoặc cardio mấy phút?')">Cần thêm bao nhiêu Cardio/Bước?</button>
+      </div>
+      <div class="chat-box" id="chat-box">
+        <div class="msg ai">Xin chào! Tôi là HLV PT AI. Tôi đã kết nối trực tiếp với lịch sử tập tạ, bước chân, cardio và TDEE của bạn. Hãy hỏi tôi bất cứ điều gì!</div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="chat-input" placeholder="Nhập câu hỏi cho HLV PT AI...">
+        <button class="btn" id="btn-chat-send" style="flex:0 0 auto;padding:9px 18px">Gửi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: WORKOUT HISTORY & PROGRESSION -->
+  <section id="tab-history" class="hidden">
+    <div class="kpi-grid" id="hist-kpis" style="margin-bottom:14px"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:10px">
+        <h3 style="margin:0">Biểu đồ Tiến bộ Kỹ thuật &amp; Mức Tạ</h3>
+        <div class="row" style="flex:0 0 auto;gap:8px">
+          <select id="hist-filter-ex" style="width:200px"><option value="">Tất cả bài tập</option></select>
+          <input id="hist-search" placeholder="Tìm ghi chú, đau mỏi..." style="width:190px">
+          <button class="btn sec" onclick="loadHistoryDashboard()" style="flex:0 0 auto">Làm mới</button>
+        </div>
+      </div>
+      <canvas id="cv-history-prog" style="height:260px"></canvas>
+    </div>
+    <div class="card">
+      <h3>Nhật ký Lịch sử Các Buổi tập (Đã lưu CSDL)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Thời gian</th><th>Bài tập</th><th>Reps</th><th>Tạ</th><th>Volume</th>
+              <th>RPE</th><th>Ngủ / NL</th><th>Đau mỏi</th><th>Điểm</th><th>Ghi chú</th><th>Báo cáo</th>
+            </tr>
+          </thead>
+          <tbody id="hist-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let EXERCISES = [];
+let CURRENT_SESSION_ID = null;
+let AUTH_TOKEN = sessionStorage.getItem("gympt_user_token") || "";
+let CURRENT_USER = null;
+let ACTIVE_ATHLETE = "";
+
+function setAuthMessage(msg, isErr = false) {
+  const el = $("#auth-feedback");
+  if (!msg) { el.className = "hidden"; el.textContent = ""; return; }
+  el.className = "auth-msg " + (isErr ? "err" : "ok");
+  el.textContent = msg;
+}
+
+window.switchAuthTab = (tab) => {
+  $$(".auth-tab").forEach(b => b.classList.toggle("active", b.dataset.auth === tab));
+  $("#form-login").classList.toggle("hidden", tab !== "login");
+  $("#form-register").classList.toggle("hidden", tab !== "register");
+  $("#form-reset").classList.toggle("hidden", tab !== "reset");
+  setAuthMessage("");
+};
+$$(".auth-tab").forEach(b => { b.onclick = () => switchAuthTab(b.dataset.auth); });
+
+function showAuthGate(reason = "") {
+  if (typeof stopCameraStudio === "function" && CAM && CAM.stream) stopCameraStudio();
+  AUTH_TOKEN = ""; CURRENT_USER = null; ACTIVE_ATHLETE = "";
+  sessionStorage.removeItem("gympt_user_token");
+  $("#app-shell").classList.add("hidden");
+  $("#auth-gate").classList.remove("hidden");
+  if (reason) setAuthMessage(reason, true);
+}
+
+async function enterStudio(user) {
+  CURRENT_USER = user;
+  ACTIVE_ATHLETE = user.username;
+  $("#auth-gate").classList.add("hidden");
+  $("#app-shell").classList.remove("hidden");
+  $("#auth-user-pill").textContent = `${user.full_name || user.username} (@${user.username}) · Đã xác thực`;
+  if (user.height_cm) { $("#ana-height").value = user.height_cm; $("#cam-height").value = user.height_cm; }
+  if (user.weight_kg && !$("#chk-bw").value) $("#chk-bw").value = user.weight_kg;
+  await Promise.all([refreshAthletes(), loadExercises(), loadSessions(), loadCardioTypes()]);
+}
+
+function toast(msg, isErr = false) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.style.borderColor = isErr ? "var(--rose)" : "var(--cyan)";
+  el.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.style.display = "none", 4200);
+}
+
+async function api(url, opts = {}) {
+  const headers = {...(opts.headers || {})};
+  if (AUTH_TOKEN) headers["X-User-Token"] = AUTH_TOKEN;
+  const res = await fetch(url, {...opts, headers});
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !url.startsWith("/api/auth/")) {
+    showAuthGate(data.detail || "Phiên đăng nhập đã hết hạn hoặc được sử dụng ở nơi khác.");
+  }
+  if (!res.ok) throw new Error(data.detail || res.statusText);
+  return data;
+}
+
+$$("nav button[data-tab]").forEach(btn => {
+  btn.onclick = () => {
+    $$("nav button[data-tab]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = btn.dataset.tab;
+    ["sessions", "history", "nutrition", "chat"].forEach(id => $("#tab-" + id).classList.toggle("hidden", id !== t));
+    if (t === "nutrition") loadNutrition();
+    if (t === "history") loadHistoryDashboard();
+  };
+});
+
+function updateRpeLabel() {
+  const v = parseFloat($("#chk-rpe").value) || 7.5;
+  $("#rpe-badge").textContent = `RPE ${v}`;
+  const desc = v >= 9.5 ? "Tối đa (RIR 0, chạm ngưỡng)"
+    : (v >= 8.5 ? "Rất nặng (còn ~1 rep dự trữ)"
+    : (v >= 7 ? "Nặng vừa (còn ~2-3 rep dự trữ)"
+    : (v >= 5 ? "Vừa phải / Tốc độ tốt" : "Nhẹ / Khởi động - Chỉnh form")));
+  $("#rpe-desc").textContent = desc;
+}
+$("#chk-rpe").oninput = updateRpeLabel;
+updateRpeLabel();
+
+$$("#pain-chips .chip").forEach(ch => {
+  ch.onclick = () => {
+    const val = ch.dataset.pain;
+    if (!val) {
+      $$("#pain-chips .chip").forEach(x => x.classList.remove("on"));
+      ch.classList.add("on");
+      $("#chk-pain").value = "";
+      return;
+    }
+    $("#pain-chips .chip[data-pain='']").classList.remove("on");
+    ch.classList.toggle("on");
+    const picked = $$("#pain-chips .chip.on").map(x => x.dataset.pain).filter(Boolean);
+    if (!picked.length) $("#pain-chips .chip[data-pain='']").classList.add("on");
+    $("#chk-pain").value = picked.join(", ");
+  };
+});
+
+function appendWorkoutContextParams(qs) {
+  const load = $("#chk-load").value.trim(), rest = $("#chk-rest").value.trim();
+  const sleep = $("#chk-sleep").value.trim(), bw = $("#chk-bw").value.trim();
+  const pain = $("#chk-pain").value.trim(), notes = $("#chk-notes").value.trim();
+  if (load) qs.set("load_kg", load);
+  qs.set("rpe", $("#chk-rpe").value);
+  if (rest) qs.set("rest_sec", rest);
+  qs.set("session_goal", $("#chk-goal").value);
+  if (sleep) qs.set("sleep_hours", sleep);
+  qs.set("energy_level", $("#chk-energy").value);
+  if (pain) qs.set("pain_area", pain);
+  if (bw) qs.set("body_weight_kg", bw);
+  if (notes) qs.set("notes", notes);
+}
+
+async function refreshAthletes() {
+  const h = await api("/api/health");
+  $("#backend-pill").textContent = `${h.backend.toUpperCase()} · v${h.version}`;
+  if (CURRENT_USER) {
+    try {
+      const prof = await api(`/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/profile`);
+      if (prof.height_cm) { $("#ana-height").value = prof.height_cm; $("#cam-height").value = prof.height_cm; }
+      if (prof.weight_kg && !$("#chk-bw").value) $("#chk-bw").value = prof.weight_kg;
+    } catch {}
+  }
+}
+
+async function loadExercises() {
+  EXERCISES = await api("/api/exercises");
+  const opts = EXERCISES.map(e => `<option value="${e.code}">${e.name} (${e.code})</option>`).join("");
+  $("#analyze-exercise").innerHTML = opts;
+  $("#cam-exercise").innerHTML = opts;
+  $("#filter-exercise").innerHTML = `<option value="">Tất cả bài tập</option>` + opts;
+  $("#hist-filter-ex").innerHTML = `<option value="">Tất cả bài tập</option>` + opts;
+}
+
+async function loadSessions() {
+  const ex = $("#filter-exercise").value;
+  const url = `/api/sessions?athlete=${encodeURIComponent(ACTIVE_ATHLETE)}&limit=40` + (ex ? "&exercise=" + encodeURIComponent(ex) : "");
+  const rows = await api(url);
+  $("#session-list").innerHTML = rows.length ? rows.map(r => {
+    const bits = [`${r.n_reps} rep`];
+    if (r.load_kg != null) bits.push(`${r.load_kg}kg`);
+    if (r.rpe != null) bits.push(`RPE ${r.rpe}`);
+    if (r.pain_area) bits.push(`<span style="color:var(--rose)">Đau: ${r.pain_area}</span>`);
+    return `<div class="list-item ${r.session_id === CURRENT_SESSION_ID ? "active" : ""}" onclick="openSession(${r.session_id})">
+      <div class="top">
+        <span>#${r.session_id} · ${r.exercise_code}</span>
+        <span style="color:var(--lime)">${Math.round(r.avg_score || 0)}/100</span>
+      </div>
+      <div class="sub">${String(r.recorded_at).slice(0, 16)} · ${bits.join(" · ")}</div>
+    </div>`;
+  }).join("") : `<p style="color:var(--muted);font-size:13px">Chưa có buổi tập nào cho '${ACTIVE_ATHLETE}'.</p>`;
+}
+
+function drawBarPath(canvas, tel) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width = canvas.clientWidth * 2;
+  const H = canvas.height = 500;
+  ctx.clearRect(0, 0, W, H);
+  if (!tel || !tel.bar_x_cm.length) return;
+  const xs = tel.bar_x_cm, ys = tel.bar_y_cm;
+  const minX = Math.min(...xs, -12), maxX = Math.max(...xs, 12);
+  const minY = Math.min(...ys, 0), maxY = Math.max(...ys, 20);
+  const pad = 42;
+  const sx = x => pad + ((x - minX) / (maxX - minX || 1)) * (W - 2 * pad);
+  const sy = y => H - pad - ((y - minY) / (maxY - minY || 1)) * (H - 2 * pad);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(sx(0), pad); ctx.lineTo(sx(0), H - pad); ctx.stroke();
+
+  ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  xs.forEach((x, i) => i ? ctx.lineTo(sx(x), sy(ys[i])) : ctx.moveTo(sx(x), sy(ys[i])));
+  ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8"; ctx.font = "20px system-ui";
+  ctx.fillText("Bar Path 2D (cm)", 16, 28);
+  ctx.fillText(`X: [${minX.toFixed(0)}, ${maxX.toFixed(0)}] cm`, 16, H - 12);
+}
+
+function drawTimeSeries(canvas, tel) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width = canvas.clientWidth * 2;
+  const H = canvas.height = 500;
+  ctx.clearRect(0, 0, W, H);
+  if (!tel || !tel.t.length) return;
+  const ts = tel.t, t0 = ts[0], t1 = ts[ts.length - 1] || 1, pad = 42;
+  const sx = t => pad + ((t - t0) / (t1 - t0 || 1)) * (W - 2 * pad);
+
+  (tel.reps || []).forEach(r => {
+    ctx.fillStyle = "rgba(163, 230, 53, 0.08)";
+    ctx.fillRect(sx(r.t_start), pad, Math.max(2, sx(r.t_end) - sx(r.t_start)), H - 2 * pad);
+  });
+
+  const plot = (arr, minV, maxV, color) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.beginPath();
+    arr.forEach((v, i) => {
+      const y = H - pad - ((v - minV) / (maxV - minV || 1)) * (H - 2 * pad);
+      i ? ctx.lineTo(sx(ts[i]), y) : ctx.moveTo(sx(ts[i]), y);
+    });
+    ctx.stroke();
+  };
+  plot(tel.knee_angle, 40, 185, "#a3e635");
+  plot(tel.hip_angle, 40, 185, "#a78bfa");
+  plot(tel.elbow_angle, 40, 185, "#f59e0b");
+  plot(tel.bar_speed.map(v => v * 80 + 100), 40, 185, "#22d3ee");
+
+  ctx.font = "20px system-ui";
+  ctx.fillStyle = "#a3e635"; ctx.fillText("Gối (°)", 18, 28);
+  ctx.fillStyle = "#a78bfa"; ctx.fillText("Hông (°)", 105, 28);
+  ctx.fillStyle = "#f59e0b"; ctx.fillText("Khuỷu (°)", 200, 28);
+  ctx.fillStyle = "#22d3ee"; ctx.fillText("Vận tốc tạ", 315, 28);
+}
+
+function makeScoreRing(score, label) {
+  const r = 32, c = 2 * Math.PI * r;
+  const off = c * (1 - Math.max(0, Math.min(100, score)) / 100);
+  const col = score >= 85 ? "#a3e635" : (score >= 70 ? "#f59e0b" : "#fb7185");
+  return `<div class="score-ring-svg">
+    <svg width="76" height="76"><circle cx="38" cy="38" r="${r}" stroke="rgba(255,255,255,0.08)" stroke-width="6" fill="none"/>
+    <circle cx="38" cy="38" r="${r}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+    <div class="val"><b>${score}</b><small>${label}</small></div>
+  </div>`;
+}
+
+window.openSession = async (sid) => {
+  CURRENT_SESSION_ID = sid;
+  loadSessions();
+  const data = await api(`/api/sessions/${sid}`);
+  const rep = data.report, s = data.session, reps = data.reps;
+  const qc = s.quality || {}, calib = s.calibration || {};
+  const warns = (qc.warnings || []).length ? `<div class="warn-box"><b>QC đo lường:</b> ${qc.warnings.join(" · ")}</div>` : "";
+  const circles = rep.stats.scores.map((sc, i) => makeScoreRing(sc, `Rep ${i + 1}`)).join("");
+  const heads = reps.map((_, i) => `<th>Rep ${i + 1}</th>`).join("");
+  const rows = rep.rows.map(([lbl, cells, st, concl]) =>
+    `<tr><td>${lbl}</td>${cells.map(c => `<td>${c}</td>`).join("")}<td><span class="dot ${st}"></span>${concl}</td></tr>`
+  ).join("");
+  const todos = rep.todo.map(t => `<li>${t}</li>`).join("") || "<li>Không có lỗi nổi bật, tiếp tục duy trì!</li>";
+  const ss = rep.session_summary || {};
+  const ctxTags = [];
+  if (ss.load_kg != null) ctxTags.push(`<span class="ctx-tag">Tạ: <b>${ss.load_kg} kg</b> · Vol: <b>${ss.volume_kg} kg</b></span>`);
+  if (ss.rpe != null) ctxTags.push(`<span class="ctx-tag">RPE: <b>${ss.rpe}/10</b></span>`);
+  if (ss.session_goal_label) ctxTags.push(`<span class="ctx-tag">Mục tiêu: <b>${ss.session_goal_label}</b></span>`);
+  if (ss.rest_sec != null) ctxTags.push(`<span class="ctx-tag">Nghỉ: <b>${ss.rest_sec}s</b></span>`);
+  if (ss.sleep_hours != null) ctxTags.push(`<span class="ctx-tag">Ngủ: <b>${ss.sleep_hours}h</b></span>`);
+  if (ss.energy_level != null) ctxTags.push(`<span class="ctx-tag">Năng lượng: <b>${ss.energy_level}/5</b></span>`);
+  if (ss.pain_area) ctxTags.push(`<span class="ctx-tag warn">Đau/mỏi: <b>${ss.pain_area}</b></span>`);
+  if (ss.notes) ctxTags.push(`<span class="ctx-tag">Ghi chú: <i>${ss.notes}</i></span>`);
+  const ctxBarHtml = ctxTags.length ? `<div class="ctx-bar">${ctxTags.join("")}</div>` : "";
+  const advList = rep.personalized_advice || [];
+  const advHtml = advList.length ? `<div class="advice-grid">${advList.map(a =>
+    `<div class="advice-card ${a.level}"><b>${a.title}</b><span>${a.text}</span></div>`
+  ).join("")}</div>` : "";
+
+  $("#session-detail").innerHTML = `
+    <div class="card">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0">#${s.session_id} · ${rep.exercise.name}</h2>
+          <div style="font-size:12px;color:var(--muted)">${s.full_name || s.username} · ${s.recorded_at} ${calib.multi_camera ? "· <b style='color:var(--cyan)'>2 Camera 3D</b>" : ""}</div>
+        </div>
+        <div class="row no-print" style="flex:0 0 auto;gap:6px;flex-wrap:wrap">
+          <button class="btn sec" onclick="toggleSessionEdit()">Cập nhật Check-in</button>
+          <button class="btn sec" onclick="window.print()">In báo cáo</button>
+          <a class="btn sec" href="/api/sessions/${s.session_id}/report.html" style="text-decoration:none;display:inline-flex;align-items:center">Tải HTML</a>
+        </div>
+      </div>
+      <div id="edit-ctx-panel" class="hidden no-print" style="margin-top:10px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px">
+        <div class="row">
+          <div><label style="margin-top:0">Tạ (kg)</label><input id="ed-load" type="number" step="0.5" value="${ss.load_kg ?? ""}"></div>
+          <div><label style="margin-top:0">RPE (1-10)</label><input id="ed-rpe" type="number" step="0.5" min="1" max="10" value="${ss.rpe ?? ""}"></div>
+          <div><label style="margin-top:0">Nghỉ (s)</label><input id="ed-rest" type="number" value="${ss.rest_sec ?? ""}"></div>
+          <div><label style="margin-top:0">Giấc ngủ (h)</label><input id="ed-sleep" type="number" step="0.5" value="${ss.sleep_hours ?? ""}"></div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <div><label style="margin-top:0">Đau / mỏi</label><input id="ed-pain" value="${ss.pain_area ?? ""}" placeholder="Để trống nếu hết đau"></div>
+          <div><label style="margin-top:0">Ghi chú buổi</label><input id="ed-notes" value="${ss.notes ?? ""}"></div>
+          <div style="flex:0 0 auto;padding-top:16px"><button class="btn" onclick="saveSessionEdit(${s.session_id})">Lưu &amp; Tính lại lời khuyên</button></div>
+        </div>
+      </div>
+      ${ctxBarHtml}
+      <div class="scores">${circles}</div>
+      <div class="kpi-grid">
+        <div class="kpi"><b>${rep.stats.avg}/100</b><span>Điểm trung bình</span></div>
+        <div class="kpi"><b>${rep.stats.variant}</b><span>Biến thể</span></div>
+        <div class="kpi"><b>${rep.stats.speed.toFixed(2)} m/s</b><span>Tốc độ TB (giảm ${rep.stats.drop.toFixed(0)}%)</span></div>
+        <div class="kpi"><b>${qc.qc_score != null ? Math.round(qc.qc_score) + "/100" : "-"}</b><span>Điểm QC Camera</span></div>
+      </div>
+      ${warns}
+      <p style="font-size:14px"><b>Nhận xét:</b> ${rep.verdict}</p>
+      ${advHtml}
+      <p style="font-size:12px;color:var(--muted)">${rep.method}</p>
+      <div class="charts">
+        <canvas id="cv-barpath"></canvas>
+        <canvas id="cv-series"></canvas>
+      </div>
+      <div class="pro-box no-print">
+        <b style="font-size:13px;color:var(--cyan)">Nâng cấp độ chính xác &amp; Đối chiếu thiết bị (Tùy chọn)</b>
+        <div class="row" style="margin-top:8px;flex-wrap:wrap">
+          ${data.has_pose ? `
+          <div style="min-width:220px">
+            <label style="margin-top:0">Hợp nhất Video góc Camera 2 (bù che khuất 3D)</label>
+            <div class="row">
+              <input type="file" id="cam2-file" accept="video/*" style="padding:5px">
+              <button class="btn blue" onclick="fuseSecondCamera(${s.session_id})" style="flex:0 0 auto">Ghép Cam 2</button>
+            </div>
+          </div>` : ""}
+          <div style="min-width:240px">
+            <label style="margin-top:0">Đối chiếu Apple Watch IMU / Cảm biến VBT (.csv)</label>
+            <div class="row">
+              <select id="bench-mode" style="max-width:115px"><option value="vbt">VBT CSV</option><option value="imu">Watch IMU</option></select>
+              <input type="file" id="bench-file" accept=".csv,.txt" style="padding:5px">
+              <button class="btn sec" onclick="runBenchmark(${s.session_id})" style="flex:0 0 auto">Đối chiếu</button>
+            </div>
+          </div>
+        </div>
+        <div id="bench-result" style="margin-top:8px;font-size:12.5px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Chi tiết từng rep</h3>
+      <table><thead><tr><th>Hạng mục</th>${heads}<th>Kết luận</th></tr></thead><tbody>${rows}</tbody></table>
+      <h3 style="margin-top:14px">Việc cần làm buổi sau</h3>
+      <ol style="font-size:14px;padding-left:20px">${todos}</ol>
+    </div>
+  `;
+
+  if (data.has_pose) {
+    api(`/api/sessions/${sid}/telemetry`).then(tel => {
+      drawBarPath($("#cv-barpath"), tel);
+      drawTimeSeries($("#cv-series"), tel);
+    }).catch(() => {});
+  }
+};
+
+window.fuseSecondCamera = async (sid) => {
+  const f = $("#cam2-file").files[0];
+  if (!f) { toast("Hãy chọn file video góc thứ 2", true); return; }
+  toast("Đang đồng bộ & hợp nhất 3D từ 2 camera...");
+  try {
+    await api(`/api/sessions/${sid}/fuse-camera-raw?filename=${encodeURIComponent(f.name)}`, {method: "POST", body: f});
+    toast("Đã hợp nhất 2 camera 3D thành công!");
+    openSession(sid);
+  } catch (e) { toast(e.message, true); }
+};
+
+window.runBenchmark = async (sid) => {
+  const f = $("#bench-file").files[0];
+  if (!f) { toast("Hãy chọn file CSV từ VBT hoặc Apple Watch", true); return; }
+  const txt = await f.text();
+  try {
+    const res = await api(`/api/sessions/${sid}/benchmark`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({csv_text: txt, mode: $("#bench-mode").value}),
+    });
+    if (res.mode === "vbt") {
+      $("#bench-result").innerHTML = `<b>Đối chiếu VBT (${res.n_matched} rep):</b> MAE = <b>${res.mae_peak_mps} m/s</b>, RMSE = ${res.rmse_peak_mps} m/s, lệch trung bình ${res.bias_peak_mps > 0 ? "+" : ""}${res.bias_peak_mps} m/s (hệ số chuẩn hóa gợi ý: <b>${res.recommended_scale_factor}x</b>).`;
+    } else {
+      $("#bench-result").innerHTML = `<b>Hợp nhất Apple Watch IMU (${res.matched} rep):</b> sai khác trung bình so với camera = <b>${res.mae_vs_imu_mps ?? "-"} m/s</b>.`;
+    }
+  } catch (e) { toast(e.message, true); }
+};
+
+async function analyzeFileWithProgress(file, queryParams) {
+  $("#upload-prog-box").classList.remove("hidden");
+  $("#upload-prog-bar").style.width = "4%";
+  $("#upload-prog-txt").textContent = "Đang tải video lên server...";
+  const job = await api("/api/analyze-async-raw?" + queryParams.toString(), {method: "POST", body: file});
+  while (true) {
+    await new Promise(r => setTimeout(r, 350));
+    const st = await api(`/api/jobs/${job.job_id}`);
+    const pct = Math.min(100, Math.round(st.progress || 0));
+    $("#upload-prog-bar").style.width = pct + "%";
+    $("#upload-prog-txt").textContent = st.status === "running" ? `Đang phân tích 3D & bàn tay... ${pct}%` : "Hoàn tất!";
+    if (st.status === "done") {
+      setTimeout(() => $("#upload-prog-box").classList.add("hidden"), 900);
+      return st.result;
+    }
+    if (st.status === "error") {
+      $("#upload-prog-box").classList.add("hidden");
+      throw new Error(st.error || "Phân tích video thất bại");
+    }
+  }
+}
+
+$("#analyze-form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const file = ev.target.file.files[0];
+  if (!file) return;
+  const q = new URLSearchParams({
+    athlete: ACTIVE_ATHLETE,
+    height: ev.target.height.value || "",
+    plate_mm: ev.target.plate_mm.value || "450",
+    exercise: ev.target.exercise.value,
+    filename: file.name || "upload.mp4",
+    use_3d: ev.target.use_3d.checked,
+    track_barbell: ev.target.track_barbell.checked,
+    use_mask: ev.target.use_mask.checked,
+  });
+  appendWorkoutContextParams(q);
+  try {
+    const res = await analyzeFileWithProgress(file, q);
+    toast(`Hoàn tất buổi #${res.session.session_id}!`);
+    await Promise.all([loadSessions(), refreshAthletes()]);
+    openSession(res.session.session_id);
+  } catch (e) { toast(e.message, true); }
+};
+
+$("#btn-refresh-sessions").onclick = loadSessions;
+$("#filter-exercise").onchange = loadSessions;
+
+// ---------------- LIVE CAMERA STUDIO ----------------
+const CAM = {
+  stream: null, ws: null, wsBusy: false, recorder: null, chunks: [],
+  recording: false, recStart: 0, rafId: null, sendTimer: null,
+  pose: null, smoothPts: null, barTrail: [],
+};
+const TORSO_EDGES = [[11, 12], [11, 23], [12, 24], [23, 24]];
+const LEFT_EDGES = [[11, 13], [13, 15], [23, 25], [25, 27], [27, 29], [27, 31]];
+const RIGHT_EDGES = [[12, 14], [14, 16], [24, 26], [26, 28], [28, 30], [28, 32]];
+const PRIMARY_JOINTS = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+const HAND_CONNS = [
+  [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20],
+];
+const POSE_HAND_EDGES = [[15,17],[15,19],[15,21],[17,19],[16,18],[16,20],[16,22],[18,20]];
+
+async function refreshCameras() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+  $("#cam-device").innerHTML = devs.length
+    ? devs.map((d, i) => `<option value="${d.deviceId}">${d.label || "Camera " + (i + 1)}</option>`).join("")
+    : `<option value="">Camera mặc định</option>`;
+}
+
+function drawSleekSkeleton() {
+  const canvas = $("#cam-overlay"), ctx = canvas.getContext("2d");
+  const rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = Math.max(320, Math.round(rect.width * dpr)), H = Math.max(180, Math.round(rect.height * dpr));
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  ctx.clearRect(0, 0, W, H);
+
+  if (CAM.recording) {
+    const dt = (performance.now() - CAM.recStart) / 1000, m = Math.floor(dt / 60), s = dt % 60;
+    $("#cam-timer").textContent = `${String(m).padStart(2, "0")}:${s < 10 ? "0" : ""}${s.toFixed(1)}`;
+  }
+
+  const mirror = $("#cam-mirror").checked;
+  const mapX = nx => (mirror ? (1 - nx) : nx) * W;
+  const mapY = ny => ny * H;
+
+  if (CAM.pose && CAM.pose.detected && CAM.pose.pts) {
+    const raw = CAM.pose.pts;
+    if (!CAM.smoothPts) CAM.smoothPts = raw.map(p => [...p]);
+    else {
+      for (let i = 0; i < raw.length; i++) {
+        CAM.smoothPts[i][0] += (raw[i][0] - CAM.smoothPts[i][0]) * 0.48;
+        CAM.smoothPts[i][1] += (raw[i][1] - CAM.smoothPts[i][1]) * 0.48;
+        CAM.smoothPts[i][2] = raw[i][2];
+      }
+    }
+    const pts = CAM.smoothPts;
+    const drawGroup = (edges, color) => {
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.shadowColor = color; ctx.shadowBlur = 8 * dpr;
+      for (const [a, b] of edges) {
+        const pa = pts[a], pb = pts[b];
+        if (!pa || !pb || pa[2] < 0.2 || pb[2] < 0.2) continue;
+        const vis = Math.min(pa[2], pb[2]);
+        ctx.strokeStyle = vis < 0.45 ? "rgba(251, 113, 133, 0.72)" : color;
+        ctx.lineWidth = (vis < 0.45 ? 1.8 : 2.5) * dpr;
+        ctx.beginPath(); ctx.moveTo(mapX(pa[0]), mapY(pa[1])); ctx.lineTo(mapX(pb[0]), mapY(pb[1])); ctx.stroke();
+      }
+      ctx.restore();
+    };
+    drawGroup(TORSO_EDGES, "rgba(34, 211, 238, 0.88)");
+    drawGroup(LEFT_EDGES, "rgba(163, 230, 53, 0.86)");
+    drawGroup(RIGHT_EDGES, "rgba(56, 189, 248, 0.88)");
+
+    for (const idx of PRIMARY_JOINTS) {
+      const p = pts[idx];
+      if (!p || p[2] < 0.2) continue;
+      const x = mapX(p[0]), y = mapY(p[1]);
+      const isTorso = [11, 12, 23, 24].includes(idx);
+      const fill = p[2] < 0.45 ? "#fb7185" : (isTorso ? "#22d3ee" : (idx % 2 === 1 ? "#a3e635" : "#38bdf8"));
+      ctx.beginPath(); ctx.arc(x, y, 5.2 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(8, 11, 17, 0.55)"; ctx.fill();
+      ctx.lineWidth = 1.4 * dpr; ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 2.7 * dpr, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+    }
+
+    const ang = CAM.pose.angles || {}, sideOff = CAM.pose.side === "L" ? 0 : 1;
+    const drawTag = (idx, txt) => {
+      const p = pts[idx];
+      if (!p || p[2] < 0.35 || txt == null) return;
+      const x = mapX(p[0]) + 10 * dpr, y = mapY(p[1]) - 6 * dpr;
+      ctx.font = `600 ${11 * dpr}px system-ui`;
+      const tw = ctx.measureText(txt).width + 12 * dpr;
+      ctx.fillStyle = "rgba(8, 11, 17, 0.72)"; ctx.strokeStyle = "rgba(34, 211, 238, 0.55)";
+      ctx.lineWidth = 1 * dpr;
+      ctx.beginPath(); ctx.roundRect(x, y - 13 * dpr, tw, 18 * dpr, 5 * dpr); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe"; ctx.fillText(txt, x + 6 * dpr, y);
+    };
+    if (ang.knee != null) drawTag(25 + sideOff, `${Math.round(ang.knee)}°`);
+    if (ang.elbow != null) drawTag(13 + sideOff, `${Math.round(ang.elbow)}°`);
+
+    const hands = CAM.pose.hands || [];
+    let drew21 = false;
+    [0, 1].forEach(sIdx => {
+      const hpts = hands[sIdx];
+      if (!hpts || !hpts.length) return;
+      drew21 = true;
+      const hCol = sIdx === 0 ? "rgba(163, 230, 53, 0.92)" : "rgba(34, 211, 238, 0.92)";
+      ctx.save(); ctx.strokeStyle = hCol; ctx.lineWidth = 1.3 * dpr; ctx.lineCap = "round";
+      for (const [a, b] of HAND_CONNS) {
+        ctx.beginPath(); ctx.moveTo(mapX(hpts[a][0]), mapY(hpts[a][1])); ctx.lineTo(mapX(hpts[b][0]), mapY(hpts[b][1])); ctx.stroke();
+      }
+      for (let j = 0; j < hpts.length; j++) {
+        const isTip = [4, 8, 12, 16, 20].includes(j);
+        ctx.beginPath(); ctx.arc(mapX(hpts[j][0]), mapY(hpts[j][1]), (isTip ? 2.5 : 1.7) * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = isTip ? "#fef08a" : hCol; ctx.fill();
+      }
+      ctx.restore();
+    });
+    if (!drew21) {
+      ctx.save(); ctx.lineWidth = 1.4 * dpr;
+      for (const [a, b] of POSE_HAND_EDGES) {
+        const pa = pts[a], pb = pts[b];
+        if (!pa || !pb || pa[2] < 0.25 || pb[2] < 0.25) continue;
+        ctx.strokeStyle = a % 2 === 1 ? "rgba(163, 230, 53, 0.8)" : "rgba(34, 211, 238, 0.8)";
+        ctx.beginPath(); ctx.moveTo(mapX(pa[0]), mapY(pa[1])); ctx.lineTo(mapX(pb[0]), mapY(pb[1])); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  if (CAM.barTrail.length >= 2) {
+    const n = CAM.barTrail.length - 1;
+    ctx.save(); ctx.lineCap = "round";
+    for (let i = 0; i < n; i++) {
+      const a = (i + 1) / n;
+      ctx.strokeStyle = `rgba(245, 158, 11, ${0.15 + 0.75 * a})`;
+      ctx.lineWidth = (1.5 + 1.8 * a) * dpr;
+      ctx.beginPath(); ctx.moveTo(mapX(CAM.barTrail[i][0]), mapY(CAM.barTrail[i][1]));
+      ctx.lineTo(mapX(CAM.barTrail[i + 1][0]), mapY(CAM.barTrail[i + 1][1])); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if (CAM.pose && CAM.pose.bar) {
+    const [bx, by, , br] = CAM.pose.bar;
+    const cx = mapX(bx), cy = mapY(by), rad = Math.max(10 * dpr, br * W);
+    ctx.save(); ctx.strokeStyle = "rgba(245, 158, 11, 0.92)"; ctx.lineWidth = 1.6 * dpr;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 3.2 * dpr, 0, Math.PI * 2); ctx.fillStyle = "#fbbf24"; ctx.fill();
+    ctx.restore();
+  }
+  if (CAM.stream) CAM.rafId = requestAnimationFrame(drawSleekSkeleton);
+}
+
+function stopCameraStudio() {
+  if (CAM.sendTimer) { clearInterval(CAM.sendTimer); CAM.sendTimer = null; }
+  if (CAM.rafId) { cancelAnimationFrame(CAM.rafId); CAM.rafId = null; }
+  if (CAM.ws) { try { CAM.ws.close(); } catch {} CAM.ws = null; }
+  if (CAM.stream) { CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; }
+  CAM.pose = null; CAM.smoothPts = null; CAM.barTrail = []; CAM.recording = false;
+  $("#cam-video").srcObject = null; $("#cam-dot").className = "rec-dot";
+  $("#cam-status-txt").textContent = "Camera đã tắt"; $("#cam-timer").textContent = "00:00.0";
+  $("#btn-cam-open").textContent = "Bật Camera"; $("#btn-cam-rec").disabled = true;
+  $("#btn-cam-rec").classList.remove("hidden"); $("#btn-cam-stop").classList.add("hidden");
+}
+
+$("#btn-toggle-cam-studio").onclick = async () => {
+  $$("nav button[data-tab]").forEach(b => b.classList.remove("active"));
+  $$("nav button[data-tab]")[0].classList.add("active");
+  ["sessions", "nutrition", "chat"].forEach(id => $("#tab-" + id).classList.toggle("hidden", id !== "sessions"));
+  $("#cam-studio-wrap").classList.remove("hidden");
+  await refreshCameras();
+};
+$("#btn-close-cam").onclick = () => { stopCameraStudio(); $("#cam-studio-wrap").classList.add("hidden"); };
+$("#cam-mirror").onchange = () => $("#cam-stage").classList.toggle("mirror", $("#cam-mirror").checked);
+
+$("#btn-cam-open").onclick = async () => {
+  if (CAM.stream) { stopCameraStudio(); return; }
+  try {
+    const devId = $("#cam-device").value;
+    CAM.stream = await navigator.mediaDevices.getUserMedia({
+      video: devId ? {deviceId: {exact: devId}, width: {ideal: 1280}, height: {ideal: 720}} : {width: {ideal: 1280}, height: {ideal: 720}},
+      audio: false,
+    });
+    const video = $("#cam-video"); video.srcObject = CAM.stream; await video.play(); await refreshCameras();
+    $("#cam-dot").className = "rec-dot live"; $("#cam-status-txt").textContent = "Đang xem trực tiếp";
+    $("#btn-cam-open").textContent = "Tắt Camera"; $("#btn-cam-rec").disabled = false;
+
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    CAM.ws = new WebSocket(`${proto}://${location.host}/ws/pose-preview?model=lite`);
+    CAM.ws.onmessage = (ev) => {
+      CAM.wsBusy = false;
+      const msg = JSON.parse(ev.data);
+      if (msg.error) { toast(msg.error, true); return; }
+      CAM.pose = msg;
+      const g = msg.grip || {}, gripTxt = g.label && g.label !== "—" ? ` · Grip: ${g.label}` : "";
+      if (msg.detected && msg.bar) {
+        CAM.barTrail.push([msg.bar[0], msg.bar[1]]);
+        if (CAM.barTrail.length > 45) CAM.barTrail.shift();
+        $("#cam-track-pill").textContent = `Pose: ✓ (${msg.side}) · Bar: ${Math.round(msg.bar[2] * 100)}%${gripTxt}`;
+      } else {
+        $("#cam-track-pill").textContent = msg.detected ? `Pose: ✓ · Bar: —${gripTxt}` : "Chưa thấy toàn thân";
+      }
+      const a = msg.angles || {};
+      $("#ang-knee").textContent = `Gối: ${a.knee != null ? Math.round(a.knee) + "°" : "—"}`;
+      $("#ang-hip").textContent = `Hông: ${a.hip != null ? Math.round(a.hip) + "°" : "—"}`;
+      $("#ang-elbow").textContent = `Khuỷu: ${a.elbow != null ? Math.round(a.elbow) + "°" : "—"}`;
+    };
+    CAM.ws.onclose = () => { CAM.wsBusy = false; };
+
+    const capCanvas = document.createElement("canvas");
+    CAM.sendTimer = setInterval(() => {
+      if (!CAM.ws || CAM.ws.readyState !== 1 || CAM.wsBusy || video.readyState < 2) return;
+      const w = 480, h = Math.round((video.videoHeight || 360) * 480 / (video.videoWidth || 640));
+      capCanvas.width = w; capCanvas.height = h;
+      capCanvas.getContext("2d").drawImage(video, 0, 0, w, h);
+      CAM.wsBusy = true;
+      capCanvas.toBlob(blob => {
+        if (blob && CAM.ws && CAM.ws.readyState === 1) CAM.ws.send(blob); else CAM.wsBusy = false;
+      }, "image/jpeg", 0.72);
+    }, 85);
+    CAM.rafId = requestAnimationFrame(drawSleekSkeleton);
+  } catch (e) { toast("Không mở được camera: " + e.message, true); }
+};
+
+$("#btn-cam-rec").onclick = () => {
+  if (!CAM.stream) return;
+  const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
+  CAM.chunks = []; CAM.barTrail = [];
+  CAM.recorder = new MediaRecorder(CAM.stream, {mimeType: mime});
+  CAM.recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) CAM.chunks.push(e.data); };
+  CAM.recorder.onstop = async () => {
+    const blob = new Blob(CAM.chunks, {type: "video/webm"});
+    toast("Đang phân tích 3D & chấm điểm set tập...");
+    try {
+      const q = new URLSearchParams({
+        athlete: ACTIVE_ATHLETE, height: $("#cam-height").value || "175",
+        exercise: $("#cam-exercise").value || "push_press", filename: "live_camera.webm",
+        use_3d: "true", track_barbell: "true", use_mask: "true",
+      });
+      appendWorkoutContextParams(q);
+      const res = await api("/api/analyze-raw?" + q.toString(), {method: "POST", body: blob});
+      toast(`Hoàn tất buổi #${res.session.session_id}!`);
+      await Promise.all([loadSessions(), refreshAthletes()]);
+      openSession(res.session.session_id);
+    } catch (e) { toast(e.message, true); }
+  };
+  CAM.recorder.start(250); CAM.recording = true; CAM.recStart = performance.now();
+  $("#cam-dot").className = "rec-dot rec"; $("#cam-status-txt").textContent = "ĐANG QUAY SET TẬP";
+  $("#btn-cam-rec").classList.add("hidden"); $("#btn-cam-stop").classList.remove("hidden");
+};
+
+$("#btn-cam-stop").onclick = () => {
+  if (CAM.recorder && CAM.recorder.state !== "inactive") {
+    CAM.recording = false; $("#cam-dot").className = "rec-dot live";
+    $("#cam-status-txt").textContent = "Đang xử lý...";
+    $("#btn-cam-stop").classList.add("hidden"); $("#btn-cam-rec").classList.remove("hidden");
+    CAM.recorder.stop();
+  }
+};
+
+// ---------------- NUTRITION, RINGS & ADAPTIVE TDEE ----------------
+async function loadCardioTypes() {
+  const types = await api("/api/cardio-types");
+  $("#log-cardio-type").innerHTML = types.map(t => `<option value="${t.code}">${t.label} (${t.met} MET)</option>`).join("");
+  if (!$("#log-date").value) $("#log-date").value = new Date().toISOString().slice(0, 10);
+}
+
+function makeFitnessRing(pct, color, title, mainTxt, subTxt) {
+  const r = 28, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct));
+  return `<div class="ring-card">
+    <svg width="68" height="68"><circle cx="34" cy="34" r="${r}" stroke="rgba(255,255,255,0.08)" stroke-width="7" fill="none"/>
+    <circle cx="34" cy="34" r="${r}" stroke="${color}" stroke-width="7" fill="none" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - p)).toFixed(1)}"/></svg>
+    <div><div style="font-size:11px;color:var(--muted)">${title}</div><b style="font-size:17px">${mainTxt}</b><div style="font-size:11.5px;color:var(--muted)">${subTxt}</div></div>
+  </div>`;
+}
+
+function renderEnergy(e) {
+  $("#bmr-formula-pill").textContent = e.adaptive ? `Adaptive TDEE (${e.adaptive.calibrated_days}d)` : e.bmr_formula;
+  const activeGoal = Math.max(400, e.target_deficit_kcal + 250);
+  const calInRatio = e.calories_in != null ? (e.calories_in / Math.max(1, e.recommended_calories)) : 0;
+  $("#energy-rings").innerHTML =
+    makeFitnessRing(e.active_burn_kcal / activeGoal, "#fb7185", "Đốt chủ động", `${e.active_burn_kcal} kcal`, e.active_source) +
+    makeFitnessRing(e.steps / 10000, "#a3e635", "Bước chân", e.steps.toLocaleString(), "Mục tiêu 10.000") +
+    makeFitnessRing(calInRatio, "#22d3ee", "Nạp / Mục tiêu", `${e.calories_in ?? "—"} / ${e.recommended_calories}`, "kcal hôm nay");
+
+  const bal = e.calorie_balance_kcal;
+  const balTxt = bal == null ? "—" : `${bal > 0 ? "+" : ""}${bal} kcal`;
+  const balLabel = bal == null ? "Chưa nhập calo ăn" : (bal < 0 ? `Thâm hụt (${e.expected_weekly_delta_kg} kg/tuần)` : `Thặng dư (+${e.expected_weekly_delta_kg} kg/tuần)`);
+  $("#energy-kpis").innerHTML = `
+    <div class="kpi"><b>${e.total_tdee_kcal} kcal</b><span>TDEE thực tế</span></div>
+    <div class="kpi"><b>${e.bmr_kcal} kcal</b><span>BMR (${e.bmr_formula.split(" ")[0]})</span></div>
+    <div class="kpi"><b>+${e.steps_kcal} kcal</b><span>Bước chân</span></div>
+    <div class="kpi"><b>+${e.cardio_kcal} kcal</b><span>Cardio (${e.cardio_minutes}p)</span></div>
+    <div class="kpi"><b>+${e.strength_kcal} kcal</b><span>Tập tạ (${e.strength_sessions} buổi)</span></div>
+    <div class="kpi"><b>${balTxt}</b><span>${balLabel}</span></div>
+  `;
+  $("#energy-macros").innerHTML = `
+    <b>Mục tiêu (${e.goal}):</b> <b>${e.recommended_calories} kcal/ngày</b> ·
+    Protein <b>${e.macros_g.protein}g</b> · Carb <b>${e.macros_g.carbs}g</b> · Fat <b>${e.macros_g.fat}g</b>`;
+  $("#energy-tips").innerHTML = (e.tips || []).map(t => `<div class="warn-box" style="margin:6px 0">${t}</div>`).join("");
+}
+
+window.loadNutrition = async () => {
+  updateShortcutUrl();
+  const d = $("#log-date").value || new Date().toISOString().slice(0, 10);
+  const [summary, logs] = await Promise.all([
+    api(`/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/energy-summary?date=${encodeURIComponent(d)}`),
+    api(`/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/daily-logs?limit=14`),
+  ]);
+  const p = summary.profile || {};
+  if (p.weight_kg) $("#prof-weight").value = p.weight_kg;
+  if (p.height_cm) $("#prof-height").value = p.height_cm;
+  $("#prof-bf").value = p.body_fat_pct != null ? p.body_fat_pct : "";
+  if (p.age) $("#prof-age").value = p.age;
+  if (p.sex) $("#prof-sex").value = p.sex;
+  if (p.goal) $("#prof-goal").value = p.goal;
+  if (p.target_deficit_kcal != null) $("#prof-deficit").value = p.target_deficit_kcal;
+  if (summary.log) {
+    $("#log-steps").value = summary.log.steps || 0;
+    $("#log-cardio-min").value = summary.log.cardio_minutes || 0;
+    if (summary.log.cardio_type) $("#log-cardio-type").value = summary.log.cardio_type;
+    if (summary.log.calories_in != null) $("#log-cal-in").value = summary.log.calories_in;
+    $("#log-watch-kcal").value = summary.log.watch_active_kcal != null ? summary.log.watch_active_kcal : "";
+    $("#log-avg-hr").value = summary.log.avg_hr != null ? summary.log.avg_hr : "";
+  }
+  renderEnergy(summary.energy);
+  $("#daily-logs-tbody").innerHTML = logs.map(r => `
+    <tr><td>${r.log_date}</td><td>${(r.steps || 0).toLocaleString()}</td>
+    <td>${r.cardio_minutes || 0}p (${r.cardio_type || "-"})</td>
+    <td>${r.watch_active_kcal != null ? Math.round(r.watch_active_kcal) + " kcal" : "-"}</td>
+    <td>${r.calories_in != null ? Math.round(r.calories_in) + " kcal" : "-"}</td>
+    <td>${r.weight_kg != null ? r.weight_kg + " kg" : "-"}</td></tr>`).join("");
+};
+
+$("#btn-save-prof").onclick = async () => {
+  try {
+    const bf = $("#prof-bf").value.trim();
+    await api(`/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/profile`, {
+      method: "PUT", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        weight_kg: parseFloat($("#prof-weight").value) || null,
+        height_cm: parseFloat($("#prof-height").value) || null,
+        body_fat_pct: bf ? parseFloat(bf) : null,
+        age: parseInt($("#prof-age").value) || null,
+        sex: $("#prof-sex").value,
+        goal: $("#prof-goal").value,
+        target_deficit_kcal: parseFloat($("#prof-deficit").value) || 400,
+      }),
+    });
+    toast(`Đã lưu hồ sơ của '${ACTIVE_ATHLETE}'!`);
+    loadNutrition(); refreshAthletes();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("#btn-save-log").onclick = async () => {
+  try {
+    const calRaw = $("#log-cal-in").value.trim(), wRaw = $("#log-weight").value.trim();
+    const wkRaw = $("#log-watch-kcal").value.trim(), hrRaw = $("#log-avg-hr").value.trim();
+    const res = await api(`/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/daily-logs`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        log_date: $("#log-date").value,
+        steps: parseInt($("#log-steps").value) || 0,
+        cardio_minutes: parseFloat($("#log-cardio-min").value) || 0,
+        cardio_type: $("#log-cardio-type").value,
+        calories_in: calRaw ? parseFloat(calRaw) : null,
+        weight_kg: wRaw ? parseFloat(wRaw) : null,
+        watch_active_kcal: wkRaw ? parseFloat(wkRaw) : null,
+        avg_hr: hrRaw ? parseFloat(hrRaw) : null,
+      }),
+    });
+    renderEnergy(res.energy);
+    toast("Đã tính TDEE & lưu nhật ký!");
+    loadNutrition();
+  } catch (e) { toast(e.message, true); }
+};
+
+$("#btn-ah-import").onclick = async () => {
+  const f = $("#ah-file").files[0];
+  if (!f) { toast("Hãy chọn file export.zip hoặc export.xml từ Apple Health", true); return; }
+  toast("Đang giải nén & hợp nhất dữ liệu iPhone + Apple Watch...");
+  try {
+    const res = await api(`/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/import-apple-health?days=30`, {
+      method: "POST", body: f,
+    });
+    toast(`Đã nhập & hợp nhất ${res.imported_days} ngày từ Apple Health!`);
+    loadNutrition();
+  } catch (e) { toast(e.message, true); }
+};
+
+function updateShortcutUrl() {
+  const el = $("#shortcut-url");
+  if (el) el.textContent = `${location.origin}/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/health-sync`;
+}
+
+// ---------------- AI PT CHAT ----------------
+const CHAT_HISTORY = [];
+function appendChat(role, text) {
+  const box = $("#chat-box"), div = document.createElement("div");
+  div.className = "msg " + (role === "user" ? "user" : "ai");
+  div.textContent = text; box.appendChild(div); box.scrollTop = box.scrollHeight;
+}
+window.askQuick = (txt) => { $("#chat-input").value = txt; sendChat(); };
+async function sendChat() {
+  const txt = $("#chat-input").value.trim();
+  if (!txt) return;
+  $("#chat-input").value = ""; appendChat("user", txt); CHAT_HISTORY.push({role: "user", text: txt});
+  $("#btn-chat-send").disabled = true;
+  try {
+    const res = await api("/api/chat", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({athlete: ACTIVE_ATHLETE, message: txt, history: CHAT_HISTORY.slice(-8)}),
+    });
+    $("#chat-provider-pill").textContent = res.provider;
+    appendChat("ai", res.reply); CHAT_HISTORY.push({role: "ai", text: res.reply});
+  } catch (e) { appendChat("ai", "Lỗi: " + e.message); }
+  finally { $("#btn-chat-send").disabled = false; }
+}
+$("#btn-chat-send").onclick = sendChat;
+$("#chat-input").onkeydown = (ev) => { if (ev.key === "Enter") sendChat(); };
+
+window.toggleSessionEdit = () => $("#edit-ctx-panel").classList.toggle("hidden");
+window.saveSessionEdit = async (sid) => {
+  try {
+    const lk = $("#ed-load").value.trim(), rp = $("#ed-rpe").value.trim();
+    const rs = $("#ed-rest").value.trim(), sl = $("#ed-sleep").value.trim();
+    await api(`/api/sessions/${sid}/context`, {
+      method: "PATCH", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        load_kg: lk ? parseFloat(lk) : null,
+        rpe: rp ? parseFloat(rp) : null,
+        rest_sec: rs ? parseInt(rs) : null,
+        sleep_hours: sl ? parseFloat(sl) : null,
+        pain_area: $("#ed-pain").value.trim(),
+        notes: $("#ed-notes").value.trim(),
+      }),
+    });
+    toast(`Đã cập nhật thông tin buổi #${sid}!`);
+    openSession(sid);
+  } catch (e) { toast(e.message, true); }
+};
+
+function drawProgressionChart(canvas, prog) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width = Math.max(600, canvas.clientWidth * 2), H = canvas.height = 520;
+  ctx.clearRect(0, 0, W, H);
+  if (!prog || !prog.length) {
+    ctx.fillStyle = "#94a3b8"; ctx.font = "22px system-ui";
+    ctx.fillText("Chưa có đủ dữ liệu lịch sử để vẽ biểu đồ tiến bộ.", 28, 60);
+    return;
+  }
+  const padL = 62, padR = 64, padT = 44, padB = 46;
+  const maxLoad = Math.max(...prog.map(p => p.load_kg || 0), 20);
+  const xOf = i => padL + (prog.length === 1 ? (W - padL - padR) / 2 : (i / (prog.length - 1)) * (W - padL - padR));
+  const yScore = s => H - padB - (Math.max(0, Math.min(100, s || 0)) / 100) * (H - padT - padB);
+  const yLoad = l => H - padB - (Math.max(0, l || 0) / maxLoad) * (H - padT - padB);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+  [0, 50, 75, 100].forEach(v => {
+    const y = yScore(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; ctx.font = "18px system-ui"; ctx.fillText(String(v), 14, y + 6);
+  });
+
+  // Bars for load_kg
+  const bw = Math.max(10, Math.min(34, (W - padL - padR) / Math.max(4, prog.length * 1.8)));
+  prog.forEach((p, i) => {
+    if (p.load_kg == null) return;
+    const x = xOf(i) - bw / 2, y = yLoad(p.load_kg);
+    ctx.fillStyle = "rgba(34, 211, 238, 0.25)";
+    ctx.fillRect(x, y, bw, H - padB - y);
+  });
+
+  // Line for avg_score
+  ctx.strokeStyle = "#a3e635"; ctx.lineWidth = 3.5; ctx.beginPath();
+  prog.forEach((p, i) => {
+    const x = xOf(i), y = yScore(p.avg_score || 0);
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.stroke();
+
+  prog.forEach((p, i) => {
+    const x = xOf(i), y = yScore(p.avg_score || 0);
+    ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#a3e635"; ctx.fill();
+    if (prog.length <= 15 || i % Math.ceil(prog.length / 10) === 0) {
+      ctx.fillStyle = "#94a3b8"; ctx.font = "17px system-ui";
+      ctx.fillText(`#${p.session_id}`, x - 14, H - 14);
+    }
+  });
+  ctx.font = "20px system-ui";
+  ctx.fillStyle = "#a3e635"; ctx.fillText("● Điểm Form (0-100)", padL, 26);
+  ctx.fillStyle = "#22d3ee"; ctx.fillText("■ Mức Tạ (kg)", padL + 230, 26);
+}
+
+window.viewSessionFromHistory = (sid) => {
+  $$("nav button[data-tab]")[0].click();
+  openSession(sid);
+};
+
+window.loadHistoryDashboard = async () => {
+  const ex = $("#hist-filter-ex").value;
+  const q = ($("#hist-search").value || "").trim().toLowerCase();
+  const url = `/api/athletes/${encodeURIComponent(ACTIVE_ATHLETE)}/dashboard` + (ex ? `?exercise=${encodeURIComponent(ex)}` : "");
+  const d = await api(url);
+  const st = d.stats || {};
+  $("#hist-kpis").innerHTML = `
+    <div class="kpi"><b>${st.total_sessions || 0}</b><span>Tổng buổi tập</span></div>
+    <div class="kpi"><b>${st.total_reps || 0}</b><span>Tổng số Reps</span></div>
+    <div class="kpi"><b>${(st.total_volume_kg || 0).toLocaleString()} kg</b><span>Tổng Volume tạ</span></div>
+    <div class="kpi"><b>${st.avg_score != null ? st.avg_score + "/100" : "—"}</b><span>Điểm kỹ thuật TB</span></div>
+    <div class="kpi"><b>${st.best_load_kg != null ? st.best_load_kg + " kg" : "—"}</b><span>Mức tạ cao nhất (PR)</span></div>
+    <div class="kpi"><b>${st.active_days || 0} ngày</b><span>Số ngày đã tập</span></div>
+  `;
+  drawProgressionChart($("#cv-history-prog"), d.progression || []);
+  let rows = d.sessions || [];
+  if (q) {
+    rows = rows.filter(r =>
+      (r.exercise_code || "").toLowerCase().includes(q)
+      || (r.notes || "").toLowerCase().includes(q)
+      || (r.pain_area || "").toLowerCase().includes(q)
+    );
+  }
+  $("#hist-tbody").innerHTML = rows.length ? rows.map(r => {
+    const vol = r.load_kg != null ? Math.round(r.load_kg * (r.n_reps || 0)) + " kg" : "—";
+    const rec = [r.sleep_hours != null ? r.sleep_hours + "h" : null, r.energy_level != null ? r.energy_level + "/5" : null].filter(Boolean).join(" · ") || "—";
+    const sc = Math.round(r.avg_score || 0);
+    const scCol = sc >= 85 ? "var(--lime)" : (sc >= 70 ? "var(--amber)" : "var(--rose)");
+    return `<tr>
+      <td>#${r.session_id}</td>
+      <td>${String(r.recorded_at || "").slice(0, 16)}</td>
+      <td><b>${r.exercise_code}</b></td>
+      <td>${r.n_reps || 0}</td>
+      <td>${r.load_kg != null ? r.load_kg + " kg" : "—"}</td>
+      <td>${vol}</td>
+      <td>${r.rpe != null ? r.rpe : "—"}</td>
+      <td>${rec}</td>
+      <td>${r.pain_area ? `<span style="color:var(--rose)">${r.pain_area}</span>` : "—"}</td>
+      <td><b style="color:${scCol}">${sc}/100</b></td>
+      <td style="max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.notes || ""}">${r.notes || "—"}</td>
+      <td>
+        <button class="btn sec" style="padding:4px 8px;font-size:12px" onclick="viewSessionFromHistory(${r.session_id})">Xem</button>
+        <a class="btn sec" href="/api/sessions/${r.session_id}/report.html" style="padding:4px 8px;font-size:12px;text-decoration:none">HTML</a>
+      </td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="12" style="color:var(--muted)">Chưa có buổi tập nào khớp bộ lọc.</td></tr>`;
+};
+$("#hist-filter-ex").onchange = loadHistoryDashboard;
+$("#hist-search").oninput = loadHistoryDashboard;
+
+$("#form-login").onsubmit = async (ev) => {
+  ev.preventDefault();
+  setAuthMessage("");
+  try {
+    const res = await api("/api/auth/login", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({identifier: $("#login-id").value, password: $("#login-pw").value}),
+    });
+    AUTH_TOKEN = res.session_token;
+    sessionStorage.setItem("gympt_user_token", AUTH_TOKEN);
+    await enterStudio(res.user);
+    toast(`Chào mừng ${res.user.full_name || res.user.username}!`);
+  } catch (e) { setAuthMessage(e.message, true); }
+};
+
+$("#form-register").onsubmit = async (ev) => {
+  ev.preventDefault();
+  setAuthMessage("");
+  if ($("#reg-pw").value !== $("#reg-pw2").value) {
+    setAuthMessage("Mật khẩu nhập lại chưa khớp.", true);
+    return;
+  }
+  try {
+    const res = await api("/api/auth/register", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        username: $("#reg-username").value,
+        email: $("#reg-email").value,
+        full_name: $("#reg-fullname").value,
+        password: $("#reg-pw").value,
+        height_cm: parseFloat($("#reg-height").value) || null,
+        weight_kg: parseFloat($("#reg-weight").value) || null,
+        age: parseInt($("#reg-age").value) || null,
+        sex: $("#reg-sex").value,
+        goal: $("#reg-goal").value,
+      }),
+    });
+    setAuthMessage(res.message, false);
+    $("#login-id").value = res.user.username;
+  } catch (e) { setAuthMessage(e.message, true); }
+};
+
+$("#btn-send-otp").onclick = async () => {
+  setAuthMessage("");
+  const em = $("#fp-email").value.trim();
+  if (!em) return setAuthMessage("Vui lòng nhập email đã đăng ký.", true);
+  try {
+    const res = await api("/api/auth/forgot-password", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: em}),
+    });
+    setAuthMessage(res.message + (res.dev_reset_code ? ` (Mã OTP dev: ${res.dev_reset_code})` : ""), false);
+  } catch (e) { setAuthMessage(e.message, true); }
+};
+
+$("#btn-confirm-reset").onclick = async () => {
+  setAuthMessage("");
+  try {
+    const res = await api("/api/auth/reset-password", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        email: $("#fp-email").value.trim(),
+        reset_code: $("#rp-code").value.trim(),
+        new_password: $("#rp-pw").value,
+      }),
+    });
+    switchAuthTab("login");
+    $("#login-id").value = res.username || "";
+    setAuthMessage(res.message, false);
+  } catch (e) { setAuthMessage(e.message, true); }
+};
+
+$("#btn-logout").onclick = async () => {
+  try { await api("/api/auth/logout", {method: "POST"}); } catch {}
+  showAuthGate();
+};
+
+(async function init() {
+  if (AUTH_TOKEN) {
+    try {
+      const me = await api("/api/auth/me");
+      if (me && me.user) { await enterStudio(me.user); return; }
+    } catch {}
+  }
+  showAuthGate();
+})();
+</script>
+</body>
+</html>

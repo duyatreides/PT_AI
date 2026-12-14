@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gympt"
+version = "2.0.0"
+description = "Gym PT AI - phân tích kỹ thuật đa bài tập (3D MediaPipe + theo dõi thanh tạ), API FastAPI, Web UI, Oracle & ML liên tục"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "scikit-learn>=1.3",
+  "joblib>=1.3",
+  "oracledb>=2.0",
+  "python-dotenv>=1.0",
+  "pyyaml>=6.0",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+vision = ["mediapipe>=0.10.14", "opencv-python>=4.8"]
+dev = ["pytest>=7", "httpx>=0.27"]
+
+[project.scripts]
+gympt = "gympt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gympt = ["sql/*.sql", "static/*", "exercises/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
